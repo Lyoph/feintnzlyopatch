@@ -40,6 +40,7 @@ import dev.feintclient.core.client.render.LogoMark;
 import dev.feintclient.core.client.render.Theme;
 import dev.feintclient.core.client.render.Ui;
 import dev.feintclient.core.client.render.UiScale;
+import dev.feintclient.core.client.render.title.LogoScene;
 import dev.feintclient.core.client.render.title.YinYangScene;
 
 import java.io.InputStream;
@@ -200,9 +201,14 @@ public final class GlassTitleScreen extends TitleScreen {
 		songShow = approach(songShow, songWanted() ? 1 : 0, 2.5f);
 		float songIn = ease(songShow);
 		if (songIn < 0.999f) {
-			YinYangScene.get().pointer(mx, my);
 			float sideRight = (SIDE_X + SIDE_W) * s;
-			YinYangScene.get().draw(g, width, height, (sideRight + width) / 2f, height / 2f, open * 0.35f);
+			if (MenuModule.yinYang()) {
+				YinYangScene.get().pointer(mx, my);
+				YinYangScene.get().draw(g, width, height, (sideRight + width) / 2f, height / 2f, open * 0.35f);
+			} else {
+				LogoScene.get().pointer(mx, my);
+				LogoScene.get().draw(g, width, height, (sideRight + width) / 2f, height / 2f, open * 0.35f);
+			}
 		}
 		if (songIn > 0.001f) {
 			dev.feintclient.core.client.render.title.SongBackdrop.request(songIn);
@@ -229,8 +235,6 @@ public final class GlassTitleScreen extends TitleScreen {
 		}
 		drawCorner(ui, g, dw);
 		ui.alpha(1);
-		String version = FeintCoreClient.versionLabel();
-		label(version, dw - 8 - ui.textWidth(version, Fonts.MEDIUM, 6.5f), dh - 8, 6.5f, 0x80FFFFFF, Fonts.MEDIUM);
 		ui.resetTransform();
 	}
 	private void drawCorner(Ui ui, GuiGraphics g, float dw) {
@@ -272,7 +276,7 @@ public final class GlassTitleScreen extends TitleScreen {
 		float top = 34;
 		float markSize = 22 * s;
 		float appear = ease(clamp((float) (time - 0.05) / 0.5f));
-		LogoMark.draw3d(g, "title", (SIDE_X - MARK_INSET) * s, (top - 11) * s + (1 - appear) * -6 * s, markSize, appear);
+		LogoMark.drawFlat(g, (SIDE_X - MARK_INSET) * s, (top - 11) * s + (1 - appear) * -6 * s, markSize, appear);
 		ui.alpha(appear);
 		label("Feint Client", SIDE_X + 25, top, 15, 0xFFFFFFFF, Fonts.SEMIBOLD);
 		String who = minecraft.getUser() == null ? "" : minecraft.getUser().getName();
@@ -410,7 +414,7 @@ public final class GlassTitleScreen extends TitleScreen {
 		float base = show * (1 - 0.95f * ease(open));
 		ui.alpha(base);
 		float top = 30;
-		LogoMark.draw3d(g, "title-panel", (SIDE_X - MARK_INSET) * s, (top - 11) * s, 22 * s, ui.alpha());
+		LogoMark.drawFlat(g, (SIDE_X - MARK_INSET) * s, (top - 11) * s, 22 * s, ui.alpha());
 		label("Feint Client", SIDE_X + 25, top, 15, 0xFFFFFFFF, Fonts.SEMIBOLD);
 		float cA = Math.min(dh * 0.46f, dw * 0.3f);
 		float cB = Math.min(dh * 0.4f, dw * 0.25f);
@@ -1264,7 +1268,8 @@ public final class GlassTitleScreen extends TitleScreen {
 			return true;
 		}
 		if (songShow < 0.5f && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
-				&& YinYangScene.get().press(event.x(), event.y())) {
+				&& (MenuModule.yinYang() ? YinYangScene.get().press(event.x(), event.y())
+						: LogoScene.get().press(event.x(), event.y()))) {
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);
@@ -1375,10 +1380,14 @@ public final class GlassTitleScreen extends TitleScreen {
 					showcaseClick(x, y);
 				}
 			}
-			case "tabout" -> YinYangScene.get().pointer(-32000, -32000);
+			case "tabout" -> {
+				YinYangScene.get().pointer(-32000, -32000);
+				LogoScene.get().pointer(-32000, -32000);
+			}
 			case "hover" -> {
 				String[] uv = action.substring(action.indexOf(':') + 1).split(",");
 				YinYangScene.get().pointer(Double.parseDouble(uv[0]) * width, Double.parseDouble(uv[1]) * height);
+				LogoScene.get().pointer(Double.parseDouble(uv[0]) * width, Double.parseDouble(uv[1]) * height);
 			}
 			default -> {
 			}

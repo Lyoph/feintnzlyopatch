@@ -169,7 +169,7 @@ in mixin/*.java: re:"renderWithTooltipAndSubtitles" -> "extractRenderStateWithTo
 in mixin/*.java: re:"renderPanorama" -> "extractPanorama"
 in mixin/*.java: re:"renderTooltipBackground" -> "extractTooltipBackground"
 in mixin/*.java: re:"renderScrollingStringOverContents" -> "extractScrollingStringOverContents"
-in StreamproofWidgetMixin.java,TitleScreenVersionMixin.java,TabSpoofMixin.java: re:String RENDER = "render"; -> String RENDER = "extractRenderState";
+in StreamproofWidgetMixin.java,TabSpoofMixin.java: re:String RENDER = "render"; -> String RENDER = "extractRenderState";
 in ChatLiftMixin.java: re:"render\(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIIZZ\)V" -> "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V"
 in ChatLiftMixin.java: re:int c, boolean d, boolean e -> int c, net.minecraft.client.gui.components.ChatComponent.DisplayMode d, boolean e
 in FeintCenteredLabelMixin.java: re:"drawCenteredString\( -> "centeredText(

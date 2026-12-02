@@ -39,6 +39,19 @@ public final class LogoMark {
 				(System.nanoTime() - START) / 1e9, alpha);
 	}
 
+	/**
+	 * The flat white logo (the launcher's mark) in the square where {@link #draw3d} would put the turning one, so the two can
+	 * be swapped without moving anything. {@code alpha} fades it.
+	 */
+	public static void drawFlat(GuiGraphics g, float x, float y, float size, float alpha) {
+		if (alpha <= 0.01f) {
+			return;
+		}
+		float grow = size * 1.17f;
+		int a = Math.max(1, Math.min(255, Math.round(alpha * 255)));
+		draw(g, x - (grow - size) / 2, y - (grow - size) / 2, grow, a << 24 | 0xFFFFFF);
+	}
+
 	public static float width(float size) {
 		return size;
 	}
@@ -59,7 +72,7 @@ public final class LogoMark {
 		size = Math.max(1, Math.round(size * gui)) / gui;
 		pose.pushMatrix();
 		pose.translate(x, y);
-		blit(g, 0, 0, size, size, 0xFFFFFFFF);
+		blit(g, 0, 0, size, size, tint(argb));
 		pose.popMatrix();
 	}
 	public static void drawSpinning(GuiGraphics g, float x, float y, float size, int argb, double time) {

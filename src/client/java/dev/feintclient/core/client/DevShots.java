@@ -64,7 +64,9 @@ final class DevShots {
 			}
 			case 422, 424, 427, 431, 436, 445 -> grab(mc, "loading");
 			case 640 -> grab(mc, "after");
-			case 660 -> mc.stop();
+			case 650 -> mc.setScreen(new dev.feintclient.core.client.gui.GlassCreditsScreen(mc.screen));
+			case 730 -> grab(mc, "credits");
+			case 740 -> mc.stop();
 			default -> {
 			}
 		}

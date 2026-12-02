@@ -86,7 +86,11 @@ public final class MenuScene {
 				return;
 			}
 		}
-		dev.feintclient.core.client.render.title.YinYangScene.get().draw(g, w, h, w * 0.5f, h * 0.5f, 0.45f);
+		if ("Yin yang".equals(theme)) {
+			dev.feintclient.core.client.render.title.YinYangScene.get().draw(g, w, h, w * 0.5f, h * 0.5f, 0.45f);
+		} else {
+			dev.feintclient.core.client.render.title.LogoScene.get().draw(g, w, h, w * 0.5f, h * 0.5f, 0.45f);
+		}
 		sparkles(g, t);
 	}
 	private static void feint(GuiGraphics g, double t, int w, int h) {

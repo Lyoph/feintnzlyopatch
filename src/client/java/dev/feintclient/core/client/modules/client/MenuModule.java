@@ -28,9 +28,10 @@ public final class MenuModule extends Module {
 		super("Menu", Category.CLIENT, "Appearance and behaviour of menus and screens: menu theme, click GUI size, restyled Minecraft "
 				+ "buttons and tooltips, and screen transitions.", true);
 		group("Theme");
-		theme = add(new ModeSetting("Menu theme", List.of("Default", "Yin yang"), "Yin yang")
-				.describe("Default keeps Minecraft's title screen. Yin yang uses Feint's title screen with a yin-yang you can drag "
-						+ "around and throw. Screens opened from the title screen use the same background, dimmed."));
+		theme = add(new ModeSetting("Menu theme", List.of("Default", "Feint logo", "Yin yang"), "Feint logo")
+				.describe("Default keeps Minecraft's title screen. Feint logo uses Feint's title screen with the turning Feint logo "
+						+ "(click it to spin it). Yin yang uses it with a yin-yang you can drag around and throw. Screens opened from "
+						+ "the title screen use the same background, dimmed."));
 		sceneQuality = add(new ModeSetting("Scene quality", List.of("High", "Low"), "High")
 				.describe("High renders the title background at full detail. Low is lighter for older graphics cards.")
 				.visibleWhen(() -> false));
@@ -135,6 +136,12 @@ public final class MenuModule extends Module {
 	public static String theme() {
 		MenuModule m = get();
 		return m == null ? null : m.theme.get();
+	}
+
+	/** True when the Feint title screen shows the yin-yang rather than the Feint logo. */
+	public static boolean yinYang() {
+		MenuModule m = get();
+		return m != null && m.theme.is("Yin yang");
 	}
 
 	public static boolean feintTitle() {

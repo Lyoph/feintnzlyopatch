@@ -36,11 +36,12 @@ public final class Privacy extends Module {
 	public Privacy() {
 		super("Privacy", Category.CLIENT, "Reports the client as vanilla, or only allows custom payload channels from a whitelist of "
 				+ "namespaces.");
-		mode = add(new ModeSetting("Network mode", List.of("Vanilla", "Whitelist"), "Vanilla")
-				.describe("Vanilla reports a vanilla client and blocks non-vanilla custom payloads. Whitelist keeps Fabric branding and "
-						+ "allows the listed namespaces."));
-		whitelist = add(new NamespaceListSetting("Namespaces", List.of("fabric"))
-				.describe("Namespaces allowed in Whitelist mode, for example: .set Privacy Namespaces fabric,voicechat (or none)."));
+		mode = add(new ModeSetting("Network mode", List.of("Vanilla", "Whitelist"), "Whitelist")
+				.describe("Vanilla reports a vanilla client and blocks non-vanilla custom payloads (Simple Voice Chat too). Whitelist "
+						+ "keeps Fabric branding and allows the listed namespaces."));
+		whitelist = add(new NamespaceListSetting("Namespaces", List.of("fabric", "voicechat"))
+				.describe("Namespaces allowed in Whitelist mode, for example: .set Privacy Namespaces fabric,voicechat (or none). "
+						+ "voicechat is Simple Voice Chat."));
 		group();
 		notify = add(new BoolSetting("Notify on block", true)
 				.describe("Shows a notification with the channel name when a server probe is blocked."));
@@ -57,6 +58,7 @@ public final class Privacy extends Module {
 		quiet.addListener(this::sync);
 		on(TickEvent.class, e -> {
 			sync();
+			ServerTextGuard.reset();
 		});
 	}
 

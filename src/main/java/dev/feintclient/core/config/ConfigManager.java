@@ -102,7 +102,7 @@ public final class ConfigManager {
 
 	public void save() {
 		JsonObject root = new JsonObject();
-		root.addProperty("version", 2);
+		root.addProperty("version", 3);
 		JsonObject mods = new JsonObject();
 		for (Module m : modules.all()) {
 			JsonObject o = new JsonObject();
@@ -149,6 +149,9 @@ public final class ConfigManager {
 			JsonObject mods = root.has("modules") && root.get("modules").isJsonObject() ? root.getAsJsonObject("modules") : new JsonObject();
 			int version = root.has("version") ? root.get("version").getAsInt() : 1;
 			gatherRealisticWorld(mods);
+			if (version < 3) {
+				newDefaultsV3(mods);
+			}
 			for (Module m : modules.all()) {
 				String savedName = version < 2 ? switch (m.name()) {
 					case "Air Effects" -> "Ambience";
@@ -170,6 +173,44 @@ public final class ConfigManager {
 		}
 		dirty = false;
 		return LoadResult.LOADED;
+	}
+
+	/**
+	 * Version 3 changed three defaults. Configs save every setting, so a config that still holds an old default gets the new
+	 * one: the Feint logo title screen instead of the yin-yang, Privacy in Whitelist mode instead of Vanilla, and voicechat in
+	 * the whitelist (Simple Voice Chat now comes with the launcher, and Vanilla mode would block it).
+	 */
+	private static void newDefaultsV3(JsonObject mods) {
+		JsonObject menu = settingsOf(mods, "Menu");
+		if (menu != null && "Yin yang".equals(string(menu, "Menu theme"))) {
+			menu.addProperty("Menu theme", "Feint logo");
+		}
+		JsonObject privacy = settingsOf(mods, "Privacy");
+		if (privacy == null) {
+			return;
+		}
+		if ("Vanilla".equals(string(privacy, "Network mode"))) {
+			privacy.addProperty("Network mode", "Whitelist");
+		}
+		JsonElement list = privacy.get("Namespaces");
+		if (list != null && list.isJsonArray() && list.getAsJsonArray().size() == 1
+				&& "fabric".equals(list.getAsJsonArray().get(0).getAsString())) {
+			list.getAsJsonArray().add("voicechat");
+		}
+	}
+
+	private static JsonObject settingsOf(JsonObject mods, String module) {
+		JsonElement m = mods.get(module);
+		if (m == null || !m.isJsonObject()) {
+			return null;
+		}
+		JsonElement settings = m.getAsJsonObject().get("settings");
+		return settings != null && settings.isJsonObject() ? settings.getAsJsonObject() : null;
+	}
+
+	private static String string(JsonObject o, String key) {
+		JsonElement e = o.get(key);
+		return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? e.getAsString() : null;
 	}
 
 	private static void gatherRealisticWorld(JsonObject mods) {

@@ -16,7 +16,9 @@ import java.util.List;
 
 /** Feint's credits: the names roll slowly up the screen, like Minecraft's own credits. */
 public final class GlassCreditsScreen extends Screen {
-	private static final List<String> NAMES = List.of("Feint Client", "Made by", "entanglings", "excaliboar", "frzenex");
+	/** The roll, line by line: a name, then who made it (fainter); an empty line is a gap. */
+	private static final List<String> NAMES = List.of("Feint Client", "made by @entanglings", "", "Temple Client Source",
+			"made by excaliboar and frzenex");
 	private static final float SPEED = 16;
 
 	private final Screen parent;
@@ -55,9 +57,12 @@ public final class GlassCreditsScreen extends Screen {
 		LogoMark.draw3d(g, "credits", ui.mapX(dw / 2 - logo / 2), ui.mapY(y), logo * s, 1);
 		y += logo + 44;
 		for (String name : NAMES) {
-			float w = ui.textWidth(name, Fonts.SEMIBOLD, 13);
-			ui.textMiddle(name, (dw - w) / 2, y, 13, 0xFFFFFFFF, Fonts.SEMIBOLD);
-			y += 26;
+			boolean by = name.startsWith("made by");
+			float size = by ? 10.5f : 13;
+			var font = by ? Fonts.MEDIUM : Fonts.SEMIBOLD;
+			float w = ui.textWidth(name, font, size);
+			ui.textMiddle(name, (dw - w) / 2, y, size, by ? 0xA6FFFFFF : 0xFFFFFFFF, font);
+			y += name.isEmpty() ? 18 : by ? 22 : 20;
 		}
 
 		// Minecraft's credits, as a small link in the corner.
