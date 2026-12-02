@@ -112,10 +112,10 @@ Nothing phones home. Things that do touch the network, all optional:
 
 ## Credits
 
-Feint Client is made by **entanglings**, **excaliboar** and **frzenex**.
+Feint Client is made by **entanglings**.
 
-Feint Client is built on [Temple.nz](https://temple.nz) ([source](https://github.com/Imperialgfx/templenz)): thanks to the
-Temple.nz team for the code base and the inspiration. Temple.nz is MIT-licensed; its copyright notice is kept in
+Feint Client is built on [Temple.nz](https://temple.nz) ([source](https://github.com/Imperialgfx/templenz)): Thanks to  **excaliboar** and **frzenex**, at
+Temple.nz for the code base and the inspiration. Temple.nz is MIT-licensed; its copyright notice is kept in
 [LICENSE](LICENSE).
 
 ## License
