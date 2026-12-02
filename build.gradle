@@ -235,6 +235,12 @@ loom {
 			programArgs "--width", "1920", "--height", "1080"
 			// -PshotsModule=<name>: the module whose settings page the "settings" shot shows (Kill Aura by default).
 			vmArg "-Dfeint.shots.module=" + (project.findProperty("shotsModule") ?: "Kill Aura")
+			// -PshotsOnly=library walks the online config library instead; -PlibraryUrl=http://localhost:8080 points it at a
+			// local copy of the website.
+			vmArg "-Dfeint.shots.only=" + (project.findProperty("shotsOnly") ?: "")
+			if (project.findProperty("libraryUrl")) {
+				vmArg "-Dfeint.library=" + project.findProperty("libraryUrl")
+			}
 		}
 	}
 

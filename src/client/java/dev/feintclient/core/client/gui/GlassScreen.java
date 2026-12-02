@@ -2433,7 +2433,7 @@ public final class GlassScreen extends Screen {
 			}
 			case "libraryopen" -> {
 				for (JsonObject item : libItems) {
-					if (str(item, "code").equals(arg)) {
+					if (str(item, "code").equals(arg) || arg.isEmpty() && item == libItems.get(0)) {
 						openConfig(item);
 					}
 				}
@@ -2448,6 +2448,19 @@ public final class GlassScreen extends Screen {
 				}
 			}
 			case "publishsend" -> submitPublish();
+			case "libraryload" -> loadOpenConfig();
+			case "libraryvote" -> {
+				if (libOpen != null) {
+					vote(libOpen, 1);
+				}
+			}
+			case "librarycomment" -> {
+				libComment.setLength(0);
+				libComment.append(arg);
+				sendComment();
+			}
+			case "librarystate" -> System.out.println("[feint] library items=" + libItems.size() + " error=" + libError + " status="
+					+ libStatus + " pubCode=" + pubCode + " pubError=" + pubError + " open=" + (libOpen == null ? null : libOpen.toString()));
 			case "picker" -> {
 				String[] parts = arg.split("/", 2);
 				Module m = FeintCoreClient.modules().byName(parts[0]);

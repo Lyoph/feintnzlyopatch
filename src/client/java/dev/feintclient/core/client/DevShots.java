@@ -34,6 +34,10 @@ final class DevShots {
 			System.out.println("[feint] perf " + (mc.screen == null ? "-" : mc.screen.getClass().getSimpleName()) + " fps=" + mc.getFps()
 					+ " window=" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
 		}
+		if (only.equals("library")) {
+			library(mc);
+			return;
+		}
 		switch (tick) {
 			case 120 -> grab(mc, "title");
 			case 124 -> {
@@ -67,6 +71,50 @@ final class DevShots {
 			case 650 -> mc.setScreen(new dev.feintclient.core.client.gui.GlassCreditsScreen(mc.screen));
 			case 730 -> grab(mc, "credits");
 			case 740 -> mc.stop();
+			default -> {
+			}
+		}
+	}
+
+	/** -Dfeint.shots.only=library: browse, publish, open, vote, comment on and load a config in the online library. */
+	private void library(Minecraft mc) {
+		java.util.function.BiConsumer<String, String> act = (action, arg) -> {
+			if (mc.screen instanceof dev.feintclient.core.client.gui.GlassScreen glass) {
+				glass.showcase(action, arg);
+			}
+		};
+		switch (tick) {
+			case 100 -> FeintCoreClient.openGlassMenu(null, null);
+			case 130 -> act.accept("library", "");
+			case 190 -> {
+				act.accept("librarystate", "");
+				grab(mc, "library");
+			}
+			case 200 -> act.accept("publish", "E2E test config|Published from the dev client to check the library.");
+			case 210 -> act.accept("publishsend", "");
+			case 270 -> {
+				act.accept("librarystate", "");
+				grab(mc, "library-published");
+			}
+			case 280 -> act.accept("library", "");
+			case 285 -> act.accept("librarysort", "new");
+			case 340 -> {
+				act.accept("librarystate", "");
+				grab(mc, "library-list");
+			}
+			case 350 -> act.accept("libraryopen", System.getProperty("feint.shots.code", ""));
+			case 400 -> act.accept("libraryvote", "");
+			case 430 -> act.accept("librarycomment", "Works from the client.");
+			case 490 -> {
+				act.accept("librarystate", "");
+				grab(mc, "library-open");
+			}
+			case 500 -> act.accept("libraryload", "");
+			case 560 -> {
+				act.accept("librarystate", "");
+				grab(mc, "library-loaded");
+			}
+			case 580 -> mc.stop();
 			default -> {
 			}
 		}
