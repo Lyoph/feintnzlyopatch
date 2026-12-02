@@ -35,11 +35,12 @@ public final class HvhTab {
 				"Smooth Hotbar", "Spawner Notifier", "Spoof", "Stash Finder", "Storage ESP", "Sus Chunk Finder", "Target ESP",
 				"Totem Pops", "Tracers", "Trajectories", "Waypoints", "Xray", "Zoom");
 		put(Category.COSMETICS, "Air Effects", "Aurora", "Block Effects", "Break Animation", "Cape", "Contrails",
-				"Crosshair", "Crystal Chams", "Custom Animations", "Custom Models", "Damage Effects", "Death Effects", "Emotes",
-				"Explosion Effects", "Footsteps", "Glint Color", "Hand Chams", "Hand Tweaks", "Hit Markers", "Hit Particles",
+				"Crystal Chams", "Custom Animations", "Custom Models", "Damage Effects", "Death Effects", "Emotes",
+				"Explosion Effects", "Footsteps", "Glint Color", "Hand Chams", "Hand Tweaks", "Hit Particles",
 				"Hit Sounds", "Item Physics", "Jump Circles", "Knives", "Pets", "Pickup Streaks", "Place Animation",
 				"Place Preview", "Player Aura", "Projectile Trails", "Realistic World", "Skybox", "Spinbot", "Storm Effects",
-				"Teleport Effects", "Trails", "Vitals", "Walk Style");
+				"Teleport Effects", "Trails", "Walk Style");
+		put(Category.HUD, "Crosshair", "Hit Markers", "Vitals");
 		put(Category.WORLD, "Air Place", "Auto Farm", "Auto Tunnel", "Baritone", "Bed Breaker", "Flatten",
 				"No Block Interact", "Nuker", "Scaffold", "Speed Mine", "Tower", "Vein Miner");
 		put(Category.PLAYER, "Anti AFK", "Auto Armor", "Auto Eat", "Auto Fish", "Auto Gapple", "Auto Leave", "Auto Mend",

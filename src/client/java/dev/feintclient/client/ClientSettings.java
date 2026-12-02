@@ -38,28 +38,18 @@ public final class ClientSettings {
 	 * (dev.feintclient.client.FeintModules); the ones the engine already does better were retired:
 	 * the old HUD pieces (HUD, watermark, coordinates, keystrokes, effects list, notifications), the old click GUI and
 	 * title animation, and the toggles that had no implementation (stretched res, world lyrics, zoom, freelook, kill FX,
-	 * config profiles, pets, emotes, motion blur, mask server). The engine's HUD, Zoom, Freelook, Music lyrics, Death
+	 * config profiles, pets, emotes, motion blur, mask server). Later removed: Headless Korblox, Self Visuals, Copy
+	 * Appearance, Tint Chams, Split Crosshair, Sigil Cape, Jump FX, Spark Trail, Custom Sky, Cool Fog, Aurora Tint and Ash
+	 * Particles; their saved choices are ignored and they read as off. The engine's HUD, Zoom, Freelook, Music lyrics, Death
 	 * Effects, config profiles, Pets, Emotes, Motion Blur and Streamer Mode replace them.
 	 */
 	private static final List<Module> MODULES = List.of(
-			new Module("korblox", "Headless Korblox", "Hide your head and replace a leg with a tapered bone spike.", Category.COSMETICS, false),
-			new Module("self_visuals", "Self Visuals", "Tint your character and orbit it with comet particles.", Category.COSMETICS, false),
 			new Module("skin_changer", "Skin Changer", "Wear a local PNG or copy an online player’s skin on this client.", Category.COSMETICS, false),
-			new Module("appearance", "Copy Appearance", "Preview an online player’s skin, cape and name locally.", Category.COSMETICS, false),
 			new Module("name_changer", "Name Changer", "Use a local display alias in the menu and player list.", Category.PRIVACY, false),
-			new Module("chams", "Tint Chams", "Tint visible player models with an animated gradient.", Category.VISUALS, false),
 			new Module("hide_armour", "Hide Armour", "Hide worn player armour on this client.", Category.VISUALS, false),
-			new Module("custom_crosshair", "Split Crosshair", "Use a split reticle with a dot in the center.", Category.HUD, false),
-			new Module("capes", "Sigil Cape", "Show the Feint sigil cape on your character in third person.", Category.COSMETICS, true),
 			// Kept so its saved choices load; the engine's Player Aura (a superset of the same pieces) is the one listed.
 			new Module(AuraSettings.MODULE, "Classic Aura", "Combine wearable cosmetics in third person.", Category.COSMETICS, false),
-			new Module("jump_fx", "Jump FX", "Add a brief silver ring when you jump or land.", Category.COSMETICS, false),
-			new Module("trails", "Spark Trail", "Leave a trail of sparks behind you as you walk.", Category.COSMETICS, false),
-			new Module("block_overlay", "Block Overlay", "Tint the normal outline of the block you are looking at.", Category.VISUALS, false),
-			new Module("custom_sky", "Custom Sky", "Tint the Overworld sky and its sunrise and sunset colors.", Category.VISUALS, true),
-			new Module("ambience", "Cool Fog", "Give outdoor fog a cooler tone.", Category.VISUALS, false),
-			new Module("aurora", "Aurora Tint", "Add a shifting teal glow to the night sky.", Category.VISUALS, false),
-			new Module("particles", "Ash Particles", "Show floating ash and motes around your player.", Category.VISUALS, true)
+			new Module("block_overlay", "Block Overlay", "Tint the normal outline of the block you are looking at.", Category.VISUALS, false)
 	);
 
 	/** Listed in the glass menu. Classic Aura stays off the list: Player Aura replaces it. */

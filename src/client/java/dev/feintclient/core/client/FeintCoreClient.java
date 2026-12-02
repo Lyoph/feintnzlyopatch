@@ -834,8 +834,6 @@ public final class FeintCoreClient implements ClientModInitializer {
 		worldEsp.register();
 		dev.feintclient.core.client.render.Fx fx = new dev.feintclient.core.client.render.Fx();
 		effects = fx;
-		dev.feintclient.core.client.modules.render.ChinaHat chinaHat = modules.register(new dev.feintclient.core.client.modules.render.ChinaHat());
-		fx.addSource("chinaHat", chinaHat::emit);
 		fx.addSource("targetEsp", (f, partial) -> dev.feintclient.core.client.util.ModuleBridges.emit(targetEsp, f, partial));
 		fx.addSource("jumpCircles", (f, partial) -> dev.feintclient.core.client.util.ModuleBridges.emit(jumpCircles, f, partial));
 		fx.addSource("trails", (f, partial) -> dev.feintclient.core.client.util.ModuleBridges.emit(trails, f, partial));
