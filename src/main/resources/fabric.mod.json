@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "feintclient",
+	"version": "${version}",
+	"name": "Feint Client",
+	"description": "Feint Client: a liquid-glass Fabric client with combat, movement, render, world, player, HUD and cosmetic modules.",
+	"authors": [
+		"entanglings",
+		"excaliboar",
+		"frzenex"
+	],
+	"icon": "assets/feintclient/icon.png",
+	"license": "MIT",
+	"environment": "client",
+	"mixins": [
+		"feintclient.mixins.json",
+		{
+			"config": "feintcore.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"entrypoints": {
+		"client": [
+			"dev.feintclient.core.client.FeintCoreClient",
+			"dev.feintclient.client.FeintClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${mc_dep}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}

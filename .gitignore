@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+/build/
+/versions/*/build/
+/versions/*/build-legit/
+out/
+classes/
+
+# Dev game folders (gradlew :<version>:runClient)
+/versions/*/run/
+/versions/*/run-legit/
+run/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+*.launch
+
+# OS and JVM
+.DS_Store
+Thumbs.db
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr

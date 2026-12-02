@@ -1,0 +1,27 @@
+# Shader conversion for 26.3 (see build.gradle): #include instead of #moj_import, includes without #version, and an
+# explicit layout(location) on every vertex input, varying and fragment output. Varyings are matched between stages by
+# location, so each fragment shader takes its locations from the vertex shader it is drawn with.
+format 26.3
+
+# Vanilla vertex shaders Feint fragment shaders are drawn with, and their output locations.
+vanilla minecraft:core/screenquad texCoord=0
+vanilla minecraft:core/terrain sphericalVertexDistance=0 cylindricalVertexDistance=1 vertexColor=2 texCoord0=3 chunkVisibility=4
+
+# Feint vertex shaders that stand in for vanilla ones (their outputs keep vanilla's locations).
+like feintcore:core/foliage_wave minecraft:core/terrain
+
+# Fragment shader -> the vertex shader it is drawn with (default: the vertex shader of the same name).
+pair feintcore:core/wet_ground feintcore:core/foliage_wave
+pair feintcore:core/droplet_depth feintcore:core/droplet_sphere
+pair feintcore:core/droplet_thick feintcore:core/droplet_sphere
+pair feintcore:core/glass minecraft:core/screenquad
+pair feintcore:core/glow_blur minecraft:core/screenquad
+pair feintcore:core/glow_composite minecraft:core/screenquad
+pair feintcore:core/motion_blur minecraft:core/screenquad
+pair feintcore:core/screen_filter minecraft:core/screenquad
+pair feintcore:core/world_post minecraft:core/screenquad
+pair feintcore:core/light_trace minecraft:core/screenquad
+pair feintcore:core/light_apply minecraft:core/screenquad
+pair feintcore:core/song_backdrop minecraft:core/screenquad
+pair feintcore:core/droplet_blur minecraft:core/screenquad
+pair feintcore:core/droplet_composite minecraft:core/screenquad

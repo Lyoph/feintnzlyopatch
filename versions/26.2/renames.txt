@@ -1,0 +1,217 @@
+# Renames from 1.21.11 to 26.2, applied to every shared .java file (see build.gradle).
+# "Old -> New" is a whole-word rename; "re:pattern -> replacement" is a Java regex ($1 = group 1).
+
+# --- GUI drawing: GuiGraphics became GuiGraphicsExtractor, and drawing methods were renamed
+GuiGraphics -> GuiGraphicsExtractor
+re:\.drawString\( -> .text(
+re:\.drawCenteredString\( -> .centeredText(
+re:\.drawWordWrap\( -> .textWithWordWrap(
+re:\.renderItem\( -> .item(
+re:\.renderFakeItem\( -> .fakeItem(
+re:\.renderItemDecorations\( -> .itemDecorations(
+re:\.renderOutline\( -> .outline(
+re:\.hLine\( -> .horizontalLine(
+re:\.vLine\( -> .verticalLine(
+
+# --- Screen, overlay and toasts moved from Minecraft to Gui
+re:\b(mc|client|minecraft|getInstance\(\))\.screen\b(?!\s*\(|\.v\d) -> $1.gui.screen()
+re:\b(mc|client|minecraft|getInstance\(\))\.setScreen\( -> $1.gui.setScreen(
+re:\b(mc|client|minecraft|getInstance\(\))\.getOverlay\(\) -> $1.gui.overlay()
+re:\b(mc|client|minecraft|getInstance\(\))\.setOverlay\( -> $1.gui.setOverlay(
+re:\b(mc|client|minecraft|getInstance\(\))\.getToastManager\(\) -> $1.gui.toastManager()
+
+# --- Main render target and camera live on GameRenderer
+re:\b(mc|client|minecraft|getInstance\(\))\.getMainRenderTarget\(\) -> $1.gameRenderer.mainRenderTarget()
+re:\.getMainCamera\(\) -> .mainCamera()
+
+# --- ChunkPos is a record
+re:ChunkPos\.asLong\( -> ChunkPos.pack(
+
+# --- Classes that moved package or were renamed
+net.minecraft.client.gui.render.state -> net.minecraft.client.renderer.state.gui
+net.minecraft.client.renderer.state.CameraRenderState -> net.minecraft.client.renderer.state.level.CameraRenderState
+net.minecraft.client.renderer.state.LevelRenderState -> net.minecraft.client.renderer.state.level.LevelRenderState
+net.minecraft.client.renderer.state.QuadParticleRenderState -> net.minecraft.client.renderer.state.level.QuadParticleRenderState
+net.minecraft.client.renderer.state.SkyRenderState -> net.minecraft.client.renderer.state.level.SkyRenderState
+net.minecraft.client.renderer.state.WeatherRenderState -> net.minecraft.client.renderer.state.level.WeatherRenderState
+net.minecraft.client.renderer.block.model.BakedQuad -> net.minecraft.client.resources.model.geometry.BakedQuad
+net.minecraft.client.renderer.block.model.BlockStateModel -> net.minecraft.client.renderer.block.dispatch.BlockStateModel
+net.minecraft.world.level.BlockAndTintGetter -> net.minecraft.client.renderer.block.BlockAndTintGetter
+net.minecraft.world.inventory.ClickType -> net.minecraft.world.inventory.ContainerInput
+ClickType -> ContainerInput
+net.minecraft.client.gui.components.PlayerFaceRenderer -> net.minecraft.client.gui.components.PlayerFaceExtractor
+PlayerFaceRenderer -> PlayerFaceExtractor
+
+# --- Fabric API
+net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper -> net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper -> KeyMappingHelper
+net.fabricmc.fabric.api.client.rendering.v1.world -> net.fabricmc.fabric.api.client.rendering.v1.level
+WorldRenderEvents -> LevelRenderEvents
+WorldRenderContext -> LevelRenderContext
+LivingEntityFeatureRendererRegistrationCallback -> LivingEntityRenderLayerRegistrationCallback
+
+# --- Screen and widget overrides: render* became extract*
+re:\bvoid render\((final )?GuiGraphicsExtractor (\w+)\s*,\s*(final )?int (\w+)\s*,\s*(final )?int (\w+)\s*,\s*(final )?float (\w+)\) -> void extractRenderState($1GuiGraphicsExtractor $2, $3int $4, $5int $6, $7float $8)
+re:\bvoid renderBackground\((final )?GuiGraphicsExtractor -> void extractBackground($1GuiGraphicsExtractor
+re:\bvoid renderContents\((final )?GuiGraphicsExtractor -> void extractContents($1GuiGraphicsExtractor
+re:\bvoid renderWidget\((final )?GuiGraphicsExtractor -> void extractWidgetRenderState($1GuiGraphicsExtractor
+re:\bvoid renderImage\(Font -> void extractImage(Font
+re:\bsuper\.render\( -> super.extractRenderState(
+re:\bsuper\.renderBackground\( -> super.extractBackground(
+
+# --- ChunkPos is a record (x() and z(), pack/unpack)
+in ChunkFinder.java,ChunkScan.java,MapStore.java,OreSimulator.java,SusChunkFinder.java: re:\b(center|getPos\(\)|snapshot\.pos\(\))\.(x|z)\b(?![\w(]) -> $1.$2()
+in MapStore.java,StashDisconnect.java: re:\.toLong\(\) -> .pack()
+in WorldMap.java: re:new ChunkPos\(pos\) -> ChunkPos.containing(pos)
+
+# --- Feint's 1.21.11 adapters for 26.x APIs point back at the real ones
+dev.feintclient.core.client.compat.legacy.LegacyPipeline -> com.mojang.blaze3d.pipeline.RenderPipeline
+dev.feintclient.core.client.compat.legacy.level -> net.fabricmc.fabric.api.client.rendering.v1.level
+
+# --- More renamed game and Fabric calls
+re:PlayerFaceExtractor\.draw\( -> PlayerFaceExtractor.extractRenderState(
+re:\.renderEntityInInventoryFollowsMouse\( -> .extractEntityInInventoryFollowsMouse(
+re:\.handleInventoryMouseClick\( -> .handleContainerInput(
+re:KeyMappingHelper\.registerKeyBinding\( -> KeyMappingHelper.registerKeyMapping(
+re:\bScreens\.getButtons\( -> Screens.getWidgets(
+re:ScreenEvents\.afterRender\( -> ScreenEvents.afterExtract(
+net.minecraft.client.renderer.LightTexture -> net.minecraft.util.LightCoordsUtil
+re:\bLightTexture\.pack\( -> LightCoordsUtil.pack(
+re:\.lightTexture\(\)\.getTextureView\(\) -> .lightmap()
+re:\bVertexFormat\.Mode\b -> com.mojang.blaze3d.PrimitiveTopology
+com.mojang.blaze3d.vertex.VertexFormat.IndexType -> com.mojang.blaze3d.IndexType
+re:\bVertexFormat\.IndexType\b -> com.mojang.blaze3d.IndexType
+TooltipComponentCallback -> ClientTooltipComponentCallback
+in FeintVisuals.java: re:\blevel\.random\b -> level.getRandom()
+in KnockbackMixin.java,PacketCompat.java: re:\.getMovement\(\) -> .movement()
+in KnockbackMixin.java: re:\bpacket\.getId\(\) -> packet.id()
+in PacketCompat.java: re:\bp\.getId\(\) -> p.id()
+in Players.java: re:\.displayClientMessage\(text, false\) -> .sendSystemMessage(text)
+in Screens.java: re:new OptionsScreen\(parent, options\) -> new OptionsScreen(parent, options, inWorld)
+in FeintTitleScreen.java: re:new OptionsScreen\(this, minecraft\.options\) -> new OptionsScreen(this, minecraft.options, false)
+in DevShots.java: re:new net\.minecraft\.client\.gui\.screens\.TitleScreen\(\), mc\.options\) -> new net.minecraft.client.gui.screens.TitleScreen(), mc.options, false)
+in GlassOptionsScreen.java: re:super\(parent, net\.minecraft\.client\.Minecraft\.getInstance\(\)\.options\) -> super(parent, net.minecraft.client.Minecraft.getInstance().options, net.minecraft.client.Minecraft.getInstance().level != null)
+in FeintTitleScreen.java,PlayerHistoryScreen.java: re:\b(preview|skinWidget)\.render\( -> $1.extractRenderState(
+in StreamproofRenderer.java: re:\belement\.render\( -> element.extractRenderState(
+in StreamproofRenderer.java: re:\.toastManager\(\)\.render\( -> .toastManager().extractRenderState(
+in StreamproofRenderer.java: re:\.renderWithTooltipAndSubtitles\( -> .extractRenderStateWithTooltipAndSubtitles(
+
+# --- The aura renderer was written for 1.21.11's pipeline and vertex builders; these are the 26.x forms
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:VertexFormat\.builder\(\) -> VertexFormat.builder(0)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("Position", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.POSITION\) -> .addAttribute("Position", com.mojang.blaze3d.GpuFormat.RGB32_FLOAT)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("Color", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.COLOR\) -> .addAttribute("Color", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("UV0", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.UV0\) -> .addAttribute("UV0", com.mojang.blaze3d.GpuFormat.RG32_FLOAT)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("UV1", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.UV1\) -> .addAttribute("UV1", com.mojang.blaze3d.GpuFormat.RG16_SINT)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("UV2", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.UV2\) -> .addAttribute("UV2", com.mojang.blaze3d.GpuFormat.RG16_SINT)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("Normal", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.NORMAL\)\.padding\(1\) -> .addAttribute("Normal", com.mojang.blaze3d.GpuFormat.RGBA8_SNORM)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.add\("LineWidth", com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.LINE_WIDTH\) -> .addAttribute("LineWidth", com.mojang.blaze3d.GpuFormat.R32_FLOAT)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:FORMAT\.getOffset\(com\.mojang\.blaze3d\.vertex\.VertexFormatElement\.(\w+)\) -> dev.feintclient.core.client.compat.legacy.LegacyVertexFormat.offset(FORMAT, dev.feintclient.aura.client.render.AuraFormats.name("$1"))
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.withVertexFormat\((\w+), ([\w.]+)\) -> .withVertexBinding(0, $1).withPrimitiveTopology($2)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.withBlend\(([^)]*)\) -> .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState($1))
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.withDepthTestFunction\(com\.mojang\.blaze3d\.platform\.DepthTestFunction\.LEQUAL_DEPTH_TEST\)\.withDepthWrite\((\w+)\) -> .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.GREATER_THAN_OR_EQUAL, $1))
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:\.withSampler\("SceneSampler"\)\.withSampler\("LightSampler"\) -> .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("SceneSampler").withSampler("LightSampler").build())
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:java\.util\.OptionalInt\.empty\(\) -> java.util.Optional.empty()
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:pass\.setVertexBuffer\(0, info\.vertices\(\)\) -> pass.setVertexBuffer(0, info.vertices().slice())
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:pass\.drawIndexed\(0, 0, info\.indexCount\(\), 1\) -> pass.drawIndexed(info.indexCount(), 1, 0, 0, 0)
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:com\.mojang\.blaze3d\.textures\.TextureFormat\.RGBA8 -> com.mojang.blaze3d.GpuFormat.RGBA8_UNORM
+in aura/client/render/Fx.java,aura/client/render/Meshes.java,aura/client/render/FinishTable.java: re:writeToTexture\(texture, data, com\.mojang\.blaze3d\.platform\.NativeImage\.Format\.RGBA, -> writeToTexture(texture, data,
+re:\.levelRenderer\.allChanged\(\) -> .levelExtractor.allChanged()
+re:\b(\w+)\.options\.hideGui\b -> $1.gui.hud.isHidden()
+re:net\.minecraft\.client\.gui\.Gui\.getMobEffectSprite\( -> net.minecraft.client.gui.Hud.getMobEffectSprite(
+net.minecraft.client.gui.screens.worldselection.EditGameRulesScreen -> net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen
+EditGameRulesScreen -> AbstractGameRulesScreen
+re:DefaultVertexFormat\.NEW_ENTITY\b -> DefaultVertexFormat.ENTITY
+re:\.guiRenderState\.submitGuiElement\( -> .guiRenderState.addGuiElement(
+re:\.submitMapRenderState\( -> .map(
+re:RenderTypes\.entityCutoutNoCull\( -> RenderTypes.entityCutout(
+re:RenderTypes\.itemEntityTranslucentCull\( -> RenderTypes.entityTranslucentCullItemTarget(
+re:RenderSystem\.getModelViewMatrix\(\) -> RenderSystem.getModelViewMatrixCopy()
+in HiddenBlockCrackMixin.java: re:\bs\.blockPos\b(?!\() -> s.blockPos()
+in client/FeintClient.java: re:LevelRenderEvents\.AFTER_ENTITIES\b -> LevelRenderEvents.AFTER_SOLID_FEATURES
+
+# --- Block models: parts and quads moved; a quad's sprite is in its material info
+net.minecraft.client.renderer.block.model.BlockModelPart -> net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+BlockModelPart -> BlockStateModelPart
+re:\.getBlockModelShaper\(\)\.getBlockModel\( -> .getBlockStateModelSet().get(
+re:\bmodel\.particleIcon\(\) -> model.particleMaterial().sprite()
+in BlockChips.java,PlacePreview.java,Afterimages.java,HandChamsCollector.java: re:\b(q|quad|quads\.getFirst\(\)|quads\.get\(0\))\.(sprite|isTinted)\(\) -> $1.materialInfo().$2()
+in BetterTooltips.java: re:contents\.nonEmptyStream\(\) -> contents.nonEmptyItemCopyStream()
+in aura/client/render/Meshes.java: re:\.withSampler\("FinishTable"\) -> .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("FinishTable").build())
+in PlaceAnimation.java,GroundQuake.java: re:^(\s*)state\.level = mc\.level; -> $1state.cardinalLighting = mc.level.cardinalLighting(); state.lightEngine = mc.level.getLightEngine();
+in PlaceAnimation.java,GroundQuake.java: re:\.submitMovingBlock\(pose, state\) -> .submitMovingBlock(pose, state, 0)
+re:\.submitEntityRenderState\( -> .entity(
+in ConnectionPayloadFilterMixin.java: re:registration\.id\(\) -> registration.type()
+
+# --- Streamproof on 26.x: the GUI is extracted through Hud, GuiRenderer needs only the feature dispatcher, the main
+# target is the game renderer's, and buffers map themselves
+in StreamproofRenderer.java: re:\bmc\.gui\.render\(graphics, delta\) -> mc.gui.hud.extractRenderState(graphics, delta)
+in StreamproofRenderer.java: re:\.overlay\(\)\.render\( -> .overlay().extractRenderState(
+in StreamproofRenderer.java: re:^\s*// 1\.21\.11's GUI renderer draws through.*$ -> 
+in StreamproofRenderer.java: re:^\s*var buffers = accessor\.feintcore\$renderBuffers\(\)\.bufferSource\(\);$ -> 
+in StreamproofRenderer.java: re:new GuiRenderer\(cleanState, buffers, accessor\.feintcore\$submitNodes\(\), accessor\.feintcore\$features\(\), -> new GuiRenderer(cleanState, accessor.feintcore\$features(),
+in StreamproofRenderer.java: re:new GuiEntityRenderer\(buffers, -> new GuiEntityRenderer(
+in StreamproofRenderer.java: re:new (GuiSkinRenderer|GuiBookModelRenderer|GuiProfilerChartRenderer)\(buffers\) -> new $1()
+in StreamproofRenderer.java: re:new GuiBannerResultRenderer\(buffers, -> new GuiBannerResultRenderer(
+in StreamproofRenderer.java: re:^\s*new net\.minecraft\.client\.gui\.render\.pip\.GuiSignRenderer\(.*$ -> 
+in StreamproofRenderer.java: re:cleanGui\.render\(accessor\.feintcore\$fog\(\)\.getBuffer\([^;]*\);$ -> cleanGui.render();
+in StreamproofRenderer.java: re:cleanGui\.incrementFrameNumber\(\) -> cleanGui.endFrame()
+in StreamproofRenderer.java: re:RenderSystem\.getDevice\(\)\.createCommandEncoder\(\)\.mapBuffer\(target\.buffer, true, false\) -> target.buffer.map(true, false)
+in StreamproofRenderer.java: re:\(\(dev\.feintclient\.core\.client\.mixin\.LegacyMinecraftTargetAccessor\) Minecraft\.getInstance\(\)\)\.feintcore\$setMainTarget\(target\) -> accessor.feintcore\$setMainTarget(target)
+
+# --- Mixin targets: widget and screen render* methods became extract* (names inside the annotations)
+in mixin/*.java: re:"renderWidget" -> "extractWidgetRenderState"
+in mixin/*.java: re:"renderDefaultSprite" -> "extractDefaultSprite"
+in mixin/*.java: re:"renderContents" -> "extractContents"
+in mixin/*.java: re:"renderListBackground" -> "extractListBackground"
+in mixin/*.java: re:"renderScrollbar" -> "extractScrollbar"
+in mixin/*.java: re:"renderBackground" -> "extractBackground"
+in mixin/*.java: re:"renderWithTooltipAndSubtitles" -> "extractRenderStateWithTooltipAndSubtitles"
+in mixin/*.java: re:"renderPanorama" -> "extractPanorama"
+in mixin/*.java: re:"renderTooltipBackground" -> "extractTooltipBackground"
+in mixin/*.java: re:"renderScrollingStringOverContents" -> "extractScrollingStringOverContents"
+in StreamproofWidgetMixin.java,TitleScreenVersionMixin.java,TabSpoofMixin.java: re:String RENDER = "render"; -> String RENDER = "extractRenderState";
+in ChatLiftMixin.java: re:"render\(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIIZZ\)V" -> "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V"
+in ChatLiftMixin.java: re:int c, boolean d, boolean e -> int c, net.minecraft.client.gui.components.ChatComponent.DisplayMode d, boolean e
+in FeintCenteredLabelMixin.java: re:"drawCenteredString\( -> "centeredText(
+in TabStyleMixin.java: re:@Mixin\(net\.minecraft\.client\.gui\.components\.TabButton\.class\) -> @Mixin(net.minecraft.client.gui.components.tabs.MenuTabBar.MenuTabButton.class)
+
+# --- The HUD moved out of Gui into its own class, Hud, with render* methods renamed extract*
+in HudPolishMixin.java,GlassHotbarMixin.java,FeintCrosshairMixin.java,SidebarSpoofMixin.java,HudOverlayInvoker.java: re:@Mixin\(Gui\.class\) -> @Mixin(net.minecraft.client.gui.Hud.class)
+in HudPolishMixin.java,GlassHotbarMixin.java,FeintCrosshairMixin.java,SidebarSpoofMixin.java,HudOverlayInvoker.java: re:"render(ItemHotbar|Crosshair|Chat|Vignette|CameraOverlays|PortalOverlay|ConfusionOverlay|Effects|TextureOverlay)" -> "extract$1"
+in HudPolishMixin.java,GlassHotbarMixin.java,FeintCrosshairMixin.java,SidebarSpoofMixin.java,HudOverlayInvoker.java: re:ChatComponent;render\(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIIZZ\)V -> ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V
+in HudPolishMixin.java,GlassHotbarMixin.java,FeintCrosshairMixin.java,SidebarSpoofMixin.java,HudOverlayInvoker.java: re:Lnet/minecraft/client/gui/Gui;renderTextureOverlay -> Lnet/minecraft/client/gui/Hud;extractTextureOverlay
+in HudPolishMixin.java,GlassHotbarMixin.java,FeintCrosshairMixin.java,SidebarSpoofMixin.java,HudOverlayInvoker.java: re:\(Gui hud, -> (net.minecraft.client.gui.Hud hud,
+
+# --- Loading screens, server list, block outline, first-launch prompt
+in FeintOnboardingMixin.java: re:@Mixin\(Minecraft\.class\) -> @Mixin(net.minecraft.client.gui.Gui.class)
+in FeintLoadingOverlayMixin.java,FeintLevelLoadingMixin.java: re:method = "render" -> method = "extractRenderState"
+in FeintLoadingOverlayMixin.java,FeintLevelLoadingMixin.java: re:"drawProgressBar" -> "extractProgressBar"
+in FeintLevelLoadingMixin.java: re:"extractProgressBar" -> "drawProgressBar"
+in FeintLevelLoadingMixin.java: re:"renderChunks" -> "extractChunksForRendering"
+in FeintBlockOverlayMixin.java: re:"renderBlockOutline" -> "submitBlockOutline"
+in FeintBlockOverlayMixin.java: re:Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline\([^"]*\)V"\), index = 6 -> Lnet/minecraft/client/renderer/LevelRenderer;submitHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/state/level/BlockOutlineRenderState;IFZ)V"), index = 4
+in ServerBrowserMixin.java: re:"renderContent" -> "extractContent"
+in ServerBrowserMixin.java: re:GuiGraphicsExtractor;drawString\( -> GuiGraphicsExtractor;text(
+in ServerBrowserMixin.java: re:\bdrawIcon\( -> extractIcon(
+
+# --- Level extraction moved from LevelRenderer to LevelExtractor; other small target renames
+in GhostEntitiesMixin.java,HiddenBlockCrackMixin.java: re:@Mixin\(LevelRenderer\.class\) -> @Mixin(net.minecraft.client.renderer.extract.LevelExtractor.class)
+in InventoryProtectMixin.java: re:"handleInventoryMouseClick" -> "handleContainerInput"
+in KnockbackMixin.java: re:ClientboundSetEntityMotionPacket;getMovement\(\) -> ClientboundSetEntityMotionPacket;movement()
+
+# --- The same package moves in JVM descriptor form (mixin target strings)
+re:net/minecraft/client/gui/render/state/ -> net/minecraft/client/renderer/state/gui/
+re:net/minecraft/client/renderer/state/(CameraRenderState|LevelRenderState|QuadParticleRenderState|SkyRenderState|WeatherRenderState|BlockOutlineRenderState); -> net/minecraft/client/renderer/state/level/$1;
+re:net/minecraft/client/renderer/block/model/BakedQuad; -> net/minecraft/client/resources/model/geometry/BakedQuad;
+re:net/minecraft/client/renderer/block/model/BlockStateModel; -> net/minecraft/client/renderer/block/dispatch/BlockStateModel;
+re:net/minecraft/world/level/BlockAndTintGetter; -> net/minecraft/client/renderer/block/BlockAndTintGetter;
+re:net/minecraft/world/inventory/ClickType; -> net/minecraft/world/inventory/ContainerInput;
+re:Lcom/mojang/blaze3d/vertex/VertexFormat\$Mode; -> Lcom/mojang/blaze3d/PrimitiveTopology;
+re:Lcom/mojang/blaze3d/vertex/VertexFormat\$IndexType; -> Lcom/mojang/blaze3d/IndexType;
+in WaterOverlayMixin.java: re:"renderWater" -> "submitWater"
+in ItemInHandChamsMixin.java: re:"renderHandsWithItems" -> "submitHandsWithItems"
+in TitleScreenSwapMixin.java: re:@Mixin\(net\.minecraft\.client\.Minecraft\.class\) -> @Mixin(net.minecraft.client.gui.Gui.class)
+in TitleScreenSwapMixin.java: re:^// 1\.21\.11 opens screens on Minecraft itself\.$ -> // 26.x opens screens on Gui.
+in ChatLiftMixin.java: re:int c, boolean d,$ -> int c, net.minecraft.client.gui.components.ChatComponent.DisplayMode d,
+in OvercastWeatherMixin.java: re:net\.minecraft\.world\.level\.Level level, int ticks, float partialTick -> net.minecraft.client.multiplayer.ClientLevel level, float partialTick
+in StreamproofRenderer.java: re:private static final boolean BORDERLESS = false; -> private static final boolean BORDERLESS = true;

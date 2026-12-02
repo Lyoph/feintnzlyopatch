@@ -1,0 +1,4 @@
+feintcore.client.mixins.json FirstPersonHandsChamsMixin
+feintcore.client.mixins.json FirstPersonHandsAnimationMixin
+feintcore.client.mixins.json FirstPersonHandsEquipMixin
+feintcore.client.mixins.json ChunkSectionsMaterialDrawMixin

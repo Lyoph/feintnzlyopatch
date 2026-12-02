@@ -1,0 +1,6 @@
+// Root project: declares the Loom plugins once so every version subproject (versions/<version>) can apply them.
+// The per-version build logic is in build.gradle.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}

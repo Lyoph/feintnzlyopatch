@@ -1,0 +1,15 @@
+# Shared files left out of the 26.2 port (paths relative to src/). These are 1.21.11 stand-ins for classes that
+# Minecraft 26.x has itself.
+client/java/com/mojang/blaze3d/**
+client/java/net/minecraft/client/renderer/BindGroupLayouts.java
+client/java/net/minecraft/client/renderer/StagedVertexBuffer.java
+# 1.21.11 adapters: on 26.x the game and Fabric have these APIs themselves (see renames.txt)
+client/java/dev/feintclient/core/client/compat/legacy/level/**
+client/java/dev/feintclient/core/client/compat/legacy/LegacyPipeline.java
+client/java/dev/feintclient/core/client/mixin/LegacyCameraCaptureMixin.java
+client/java/dev/feintclient/core/client/mixin/LegacyGameRendererProjectionMixin.java
+client/java/dev/feintclient/core/client/mixin/LegacyGuiBlitInvoker.java
+client/java/dev/feintclient/core/client/mixin/LegacyPipelineBuilderAccessor.java
+client/java/dev/feintclient/core/client/mixin/LegacySmartCullMixin.java
+client/java/dev/feintclient/core/client/mixin/LegacyTextureFormatMixin.java
+client/java/dev/feintclient/core/client/mixin/LegacyMinecraftTargetAccessor.java

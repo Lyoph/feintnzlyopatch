@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "dev.feintclient.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FeintSkyMixin",
+    "FeintFogMixin",
+    "PlayerSkinWidgetAccessor",
+    "LocalTestPlayerSkinMixin",
+    "FeintCenteredLabelMixin",
+    "FeintOnboardingMixin",
+    "FeintLoadingOverlayMixin",
+    "FeintLevelLoadingMixin",
+    "FeintSavingScreenMixin",
+    "FeintCrosshairMixin",
+    "FeintBlockOverlayMixin",
+    "FeintTextShadowMixin",
+    "FeintPlayerPartsMixin",
+    "FeintGuiPartsMixin",
+    "FeintPlayerEquipmentMixin",
+    "FeintMaterialMixin",
+    "FeintDisplayAliasMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

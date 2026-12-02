@@ -1,0 +1,470 @@
+// Build logic for one Minecraft version. settings.gradle runs this file once per folder in versions/ (1.21.11, 26.2,
+// 26.3); the folder's gradle.properties says which Minecraft, Fabric API and Java it uses.
+//
+// All versions build from the one shared src/, which is written against Minecraft 1.21.11. For each version the
+// source is copied into versions/<version>/build/ported with that version's changes applied, per "layer"
+// (port_layers in gradle.properties, oldest first, e.g. 26.2,26.3):
+//   versions/<layer>/renames.txt     "Old -> New" whole-word renames applied to every shared .java file
+//                                    (for classes and methods Mojang renamed, e.g. GuiGraphics -> GuiGraphicsExtractor)
+//   versions/<layer>/src/...         whole files that replace the shared file at the same path (code that really differs)
+//   versions/<layer>/removed.txt     shared paths (relative to src/, Ant patterns) left out of this version
+//   versions/<layer>/mixins-add.txt  mixins only this version has ("config.json MixinName" per line)
+//   versions/<layer>/shaders.txt     shader format changes (26.3)
+// A later layer wins over an earlier one, so 26.3 only lists what changed since 26.2. 1.21.11 has no layers.
+// Edit the shared src/ as usual; a change there reaches every version unless that file is replaced in a layer.
+//
+// -Pedition=legit builds the Legit edition (no cheats); see gradle/edition.gradle.
+
+def obfuscatedMinecraft = (project.minecraft_version as String).startsWith('1.')
+apply plugin: obfuscatedMinecraft ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+def javaVersion = (project.java_version as String).toInteger()
+
+def layers = ((findProperty('port_layers') ?: '') as String).split(',').collect { it.trim() }.findAll { it }
+def versionsDir = rootProject.file('versions')
+def sharedSrc = rootProject.file('src')
+apply from: rootProject.file('gradle/edition.gradle')
+
+base {
+	archivesName = 'feint-client'
+}
+
+def renames = []
+def removed = []
+def overridden = [] as Set
+layers.eachWithIndex { layer, layerIndex ->
+	def r = new File(versionsDir, "$layer/renames.txt")
+	if (r.isFile()) {
+		r.readLines('UTF-8').each { line ->
+			def l = line.replace('﻿', '').trim()
+			if (l && !l.startsWith('#')) {
+				// "in A.java,B.java: rule" limits a rule to files with those names.
+				def scope = '**/*.java'
+				def m = l =~ /^in ([^:]+):\s*(.*)$/
+				if (m.matches()) {
+					scope = m.group(1).split(',').collect { '**/' + it.trim() }.join(',')
+					l = m.group(2)
+				}
+				def regex = l.startsWith('re:')
+				def body = regex ? l.substring(3) : l
+				// "Old -> New"; nothing after the arrow deletes the match.
+				def arrow = body.indexOf(' ->')
+				if (arrow < 0) throw new GradleException("No ' -> ' in ${r}: ${line}")
+				renames << [body.substring(0, arrow).trim(), body.substring(arrow + 3).trim(), regex, scope, layerIndex]
+			}
+		}
+	}
+	def d = new File(versionsDir, "$layer/removed.txt")
+	if (d.isFile()) {
+		d.readLines('UTF-8').each { line ->
+			def l = line.trim()
+			if (l && !l.startsWith('#')) removed << l
+		}
+	}
+	def o = new File(versionsDir, "$layer/src")
+	if (o.isDirectory()) {
+		o.eachFileRecurse(groovy.io.FileType.FILES) { f -> overridden << o.toPath().relativize(f.toPath()).toString().replace('\\', '/') }
+	}
+}
+// Plain renames are whole-word and run longest first, so a rename never cuts into a longer one ("GuiGraphicsX" before
+// "GuiGraphics"). "re:" lines are Java regexes ($1 in the replacement is a group) and run after them, in file order.
+// The rules of layers from index rom on, grouped by scope in order: scope -> [[pattern, replacement], ...]. The shared
+// source gets every layer's rules; a layer's own replacement files get only the later layers' (26.2's files, when building
+// 26.3, still go through 26.3's renames).
+def rulesFrom = { int from ->
+	def chosen = renames.findAll { it[4] >= from }
+	def plain = chosen.findAll { !it[2] }.sort { -it[0].length() }.collect {
+		[java.util.regex.Pattern.compile('(?<![\\w$])' + java.util.regex.Pattern.quote(it[0]) + '(?![\\w$])'), java.util.regex.Matcher.quoteReplacement(it[1]), it[3]]
+	}
+	def regexes = chosen.findAll { it[2] }.collect { [java.util.regex.Pattern.compile(it[0]), it[1], it[3]] }
+	// Each rule keeps its place in order; its scope is checked per file.
+	(plain + regexes).collect { rule ->
+		def matchers = (rule[2] as String).split(',').collect { java.nio.file.FileSystems.getDefault().getPathMatcher('glob:' + it.trim()) }
+		[rule[0], rule[1], matchers]
+	}
+}
+def applyRules = { spec, rules ->
+	spec.eachFile { details ->
+		if (!details.name.endsWith('.java')) return
+		def path = java.nio.file.Paths.get(details.relativePath.pathString)
+		def mine = rules.findAll { rule -> rule[2].any { it.matches(path) } }
+		if (mine) {
+			details.filter { String line ->
+				def out = line
+				mine.each { p -> out = p[0].matcher(out).replaceAll(p[1]) }
+				out
+			}
+		}
+	}
+}
+def ported = layout.buildDirectory.dir('ported')
+def portSources = tasks.register('portSources', Sync) {
+	description = 'Copies the shared source into build/ported with this version\'s renames and replacement files.'
+	inputs.property('renames', renames.collect { it.join(' | ') })
+	inputs.property('removed', removed)
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	// Newest layer first: with EXCLUDE the first copy of a path wins.
+	inputs.property('legitEdition', legitEdition)
+	inputs.property('legitRemoved', legitRemoved)
+	def layerDirs = []
+	for (int i = layers.size() - 1; i >= 0; i--) {
+		def o = new File(versionsDir, "${layers[i]}/src")
+		if (o.isDirectory()) {
+			layerDirs << o
+			from(o) { spec ->
+				if (legitEdition) exclude(legitRemoved)
+				applyRules(spec, rulesFrom(i + 1))
+				applyLegitFilter(spec)
+			}
+		}
+	}
+	from(sharedSrc) { spec ->
+		exclude(overridden as List)
+		exclude(removed)
+		if (legitEdition) exclude(legitRemoved)
+		applyRules(spec, rulesFrom(0))
+		applyLegitFilter(spec)
+	}
+	into(ported)
+	def portedDir = ported.get().asFile
+	if (legitEdition) {
+		def checkMarkers = checkLegitMarkers
+		def finishTree = finishLegitTree
+		def markerDirs = [sharedSrc] + layerDirs
+		doFirst { markerDirs.each { checkMarkers(it) } }
+		doLast { finishTree(portedDir) }
+	}
+	def addedMixins = layers.collectMany { layer ->
+		def f = new File(versionsDir, "$layer/mixins-add.txt")
+		f.isFile() ? f.readLines('UTF-8').collect { it.trim() }.findAll { it && !it.startsWith('#') } : []
+	}
+	inputs.property('addedMixins', addedMixins)
+	// Dev only (-PlenientMixins=true): mixins that fail to apply are logged and skipped instead of stopping the game,
+	// so one audit run lists them all. Never ship a jar built this way.
+	def lenient = project.findProperty('lenientMixins') == 'true'
+	inputs.property('lenientMixins', lenient)
+	// Shaders: version blocks (//? if >=26.3 { ... }) are switched for this version, and a layer's shaders.txt can ask
+	// for 26.3's shader format.
+	def mcVersionForShaders = project.minecraft_version as String
+	def shaderConfig = layers.collectMany { layer ->
+		def f = new File(versionsDir, "$layer/shaders.txt")
+		f.isFile() ? f.readLines('UTF-8').collect { it.trim() }.findAll { it && !it.startsWith('#') } : []
+	}
+	inputs.property('shaderConfig', shaderConfig)
+	doLast {
+		ShaderPort.apply(new File(portedDir, 'client/resources/assets'), mcVersionForShaders, shaderConfig)
+		ShaderPort.apply(new File(portedDir, 'main/resources/assets'), mcVersionForShaders, shaderConfig)
+	}
+	// Mixin configs list mixins by class name. Drop those whose source this version leaves out, and add the
+	// version's own (mixins-add.txt: "config.json Name" per line).
+	doLast {
+		def tree = new File(portedDir, 'client/java')
+		portedDir.eachFileRecurse(groovy.io.FileType.FILES) { json ->
+			if (!json.name.endsWith('.mixins.json')) return
+			def data = new groovy.json.JsonSlurper().parse(json)
+			if (lenient) {
+				data['required'] = false
+				data['injectors'] = [defaultRequire: 0]
+			}
+			def pkgDir = new File(tree, (data['package'] as String).replace('.', '/'))
+			['mixins', 'client', 'server'].each { key ->
+				if (data[key] instanceof List) {
+					data[key] = data[key].findAll { new File(pkgDir, (it as String).replace('.', '/') + '.java').isFile() }
+				}
+			}
+			addedMixins.each { line ->
+				def parts = line.split(/\s+/, 2)
+				if (parts[0] == json.name && !(data['client'] as List).contains(parts[1])) {
+					data['client'] << parts[1]
+				}
+			}
+			json.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data)), 'UTF-8')
+		}
+	}
+}
+
+
+sourceSets {
+	// Compile-time stand-ins for optional mods (Baritone). Never packaged: the real classes come from the mod at runtime.
+	compileStubs {
+		java.srcDirs = [ported.map { it.dir('compileStubs/java') }]
+	}
+	main {
+		java.srcDirs = [ported.map { it.dir('main/java') }]
+		resources.srcDirs = [ported.map { it.dir('main/resources') }]
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	runs {
+		client {
+			// -Pworld="New World" loads straight into a save.
+			if (project.hasProperty("world")) {
+				programArgs "--quickPlaySingleplayer", project.findProperty("world").toString()
+			}
+		}
+		// Applies every mixin up front and exits, listing any that fail to apply (dev only).
+		mixinAudit {
+			inherit client
+			name "Mixin Audit"
+			vmArg "-Dfeint.mixinAudit=true"
+			vmArg "-Dmixin.dumpTargetOnFailure=true"
+			// Report every mixin that fails rather than stopping at the first.
+			vmArg "-Dmixin.ignoreRequired=true"
+			vmArg "-Dmixin.debug.countInjections=true"
+		}
+		// Makes a test world, turns modules on, takes screenshots and reports module errors (dev only).
+		worldTest {
+			inherit client
+			name "World Test"
+			vmArg "-Dfeint.worldTest=true"
+			vmArg "-Dfeint.worldTest.modules=" + (project.findProperty("worldModules") ?: "")
+			vmArg "-Dfeint.worldTest.skip=" + (project.findProperty("worldSkip") ?: "")
+			vmArg "-Dfeint.worldTest.scene=" + (project.findProperty("worldScene") ?: "")
+			vmArg "-Dfeint.worldTest.time=" + (project.findProperty("worldTime") ?: "")
+			vmArg "-Dfeint.worldTest.off=" + (project.findProperty("worldOff") ?: "")
+			programArgs "--width", "1920", "--height", "1080"
+		}
+		// Walks the main screens, saves run/screenshots/shot-*.png and quits (dev only).
+		shots {
+			inherit client
+			name "Screenshots"
+			vmArg "-Dfeint.shots=true"
+			// Full HD, so the frame rates it logs ("[feint] perf ...") match a normal game window.
+			programArgs "--width", "1920", "--height", "1080"
+			// -PshotsModule=<name>: the module whose settings page the "settings" shot shows (Kill Aura by default).
+			vmArg "-Dfeint.shots.module=" + (project.findProperty("shotsModule") ?: "Kill Aura")
+		}
+	}
+
+	mods {
+		"feintclient" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+	// The Legit edition's dev runs keep their own game folder, so its test config never mixes with the full client's.
+	if (legitEdition) {
+		runConfigs.configureEach { runDir = 'run-legit' }
+	}
+}
+
+sourceSets {
+	client {
+		java.srcDirs = [ported.map { it.dir('client/java') }]
+		resources.srcDirs = [ported.map { it.dir('client/resources') }]
+	}
+}
+sourceSets.client.compileClasspath += sourceSets.compileStubs.output
+
+tasks.matching { it.name ==~ /compile.*Java|process.*Resources|.*[sS]ourcesJar/ }.configureEach { dependsOn portSources }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	if (obfuscatedMinecraft) {
+		mappings loom.officialMojangMappings()
+	}
+	add(obfuscatedMinecraft ? "modImplementation" : "implementation", "net.fabricmc:fabric-loader:${project.loader_version}")
+	add(obfuscatedMinecraft ? "modImplementation" : "implementation", "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
+
+	// MP3 decoding for the Music and Hit Sounds modules (custom sound files); bundled inside the mod jar.
+	implementation "fr.delthas:javamp3:1.0.1"
+	include "fr.delthas:javamp3:1.0.1"
+}
+
+processResources {
+	def props = ["version": project.version, "mc_dep": project.mc_dep, "java_version": project.java_version]
+	inputs.properties props
+	filesMatching("fabric.mod.json") {
+		expand props
+	}
+}
+
+jar {
+	from(rootProject.file('LICENSE'))
+	from(rootProject.file('licenses')) {
+		into 'META-INF/licenses'
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = javaVersion
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "20000"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+// 1.21.11's LWJGL can crash on Java 25, so every version's dev runs use the Java it ships with.
+tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(javaVersion)
+	}
+}
+
+// Copies the built jar into the launcher (../feint-client-launcher, when it sits next to this repo), which ships it in
+// the installer and installs it into this version's mods folder on launch.
+def mcVersion = project.minecraft_version as String
+def launcherResources = rootProject.file('../feint-client-launcher/src-tauri/resources')
+def releaseJar = obfuscatedMinecraft ? 'remapJar' : 'jar'
+tasks.register("stageLauncherMod", Copy) {
+	description = 'Copies the mod jar into the launcher (feint-client-launcher/src-tauri/resources).'
+	onlyIf { launcherResources.parentFile.isDirectory() }
+	dependsOn tasks.named(releaseJar)
+	from(tasks.named(releaseJar).flatMap { it.archiveFile })
+	into(launcherResources)
+	def jarName = editionJarName(mcVersion)
+	rename { jarName }
+}
+tasks.named("build") { dependsOn "stageLauncherMod" }
+
+/**
+ * Converts Feint's shaders for the version being built. Version blocks (Stonecutter's comment syntax, kept in the shader
+ * assets) are switched on or off, and with "format 26.3" in shaders.txt the files are moved to 26.3's GLSL: #include
+ * instead of #moj_import, include files without #version, and an explicit layout(location) on every vertex input,
+ * varying and fragment output.
+ */
+class ShaderPort {
+	static int compareVersions(String a, String b) {
+		def x = a.tokenize('.').collect { it as int }, y = b.tokenize('.').collect { it as int }
+		for (int i = 0; i < Math.max(x.size(), y.size()); i++) {
+			int p = i < x.size() ? x[i] : 0, q = i < y.size() ? y[i] : 0
+			if (p != q) return p <=> q
+		}
+		return 0
+	}
+
+	static boolean holds(String op, String ver, String target) {
+		int c = compareVersions(target, ver)
+		switch (op ?: '>=') {
+			case '>=': return c >= 0
+			case '>': return c > 0
+			case '<=': return c <= 0
+			case '<': return c < 0
+			default: return c == 0
+		}
+	}
+
+	static String uncomment(String seg) {
+		def s = seg
+		def m = s =~ /(?s)^(\s*)\/\*(.*)\*\/(\s*)$/
+		return m.matches() ? m.group(1) + m.group(2) + m.group(3) : s
+	}
+
+	/** Switches //? if blocks: the true branch plain, the other commented out. */
+	static String versionBlocks(String text, String target) {
+		def p = java.util.regex.Pattern.compile('(?s)//\\? if (>=|<=|>|<)?\\s*([\\d.]+) \\{(\\r?\\n)(.*?)(?://\\?\\} else \\{\\r?\\n(.*?))?//\\?\\}')
+		def m = p.matcher(text)
+		def out = new StringBuffer()
+		while (m.find()) {
+			boolean on = holds(m.group(1), m.group(2), target)
+			String nl = m.group(3)
+			String a = uncomment(m.group(4)), b = m.group(5) != null ? uncomment(m.group(5)) : null
+			String first = on ? a : '/*' + a + '*/'
+			String rep = '//? if ' + (m.group(1) ?: '') + m.group(2) + ' {' + nl + first
+			if (b != null) {
+				rep += '//?} else {' + nl + (on ? '/*' + b + '*/' : b)
+			}
+			rep += '//?}'
+			m.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(rep))
+		}
+		m.appendTail(out)
+		return out.toString()
+	}
+
+	static void apply(File assets, String target, List<String> config) {
+		if (!assets.isDirectory()) return
+		boolean format263 = config.any { it == 'format 26.3' }
+		Map<String, Map<String, Integer>> vanilla = [:]
+		Map<String, String> like = [:], pair = [:]
+		config.each { line ->
+			def parts = line.split(/\s+/)
+			if (parts[0] == 'vanilla') {
+				vanilla[parts[1]] = parts.drop(2).collectEntries { def kv = it.split('='); [(kv[0]): kv[1] as int] }
+			} else if (parts[0] == 'like') {
+				like[parts[1]] = parts[2]
+			} else if (parts[0] == 'pair') {
+				pair[parts[1]] = parts[2]
+			}
+		}
+		def shaders = []
+		assets.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			if (f.path.replace('\\', '/').contains('/shaders/') && (f.name.endsWith('.vsh') || f.name.endsWith('.fsh') || f.name.endsWith('.glsl'))) {
+				shaders << f
+			}
+		}
+		// Version blocks first, everywhere.
+		shaders.each { f ->
+			def text = f.getText('UTF-8')
+			def switched = versionBlocks(text, target)
+			if (switched != text) f.setText(switched, 'UTF-8')
+		}
+		if (!format263) return
+
+		def idOf = { File f ->
+			def rel = assets.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+			def ns = rel.substring(0, rel.indexOf('/'))
+			def path = rel.substring(rel.indexOf('/shaders/') + 9)
+			ns + ':' + path.substring(0, path.lastIndexOf('.'))
+		}
+		def decl = java.util.regex.Pattern.compile('^(\\s*)((?:flat|smooth|noperspective)\\s+)?(in|out)(\\s+\\w+\\s+\\w+\\s*(?:\\[\\d+\\])?\\s*;.*)$')
+		// Vertex shaders first: their output locations are what the fragment shaders follow.
+		Map<String, Map<String, Integer>> vertexOut = [:]
+		vanilla.each { id, map -> vertexOut[id] = map }
+		def ordered = shaders.findAll { it.name.endsWith('.vsh') } + shaders.findAll { it.name.endsWith('.fsh') } + shaders.findAll { it.name.endsWith('.glsl') }
+		ordered.each { f ->
+			def id = idOf(f)
+			def lines = f.getText('UTF-8').readLines()
+			def result = []
+			boolean vertex = f.name.endsWith('.vsh'), fragment = f.name.endsWith('.fsh'), include = f.name.endsWith('.glsl')
+			Map<String, Integer> outMap = [:]
+			if (vertex && like[id]) outMap.putAll(vanilla[like[id]] ?: [:])
+			Map<String, Integer> inMap = fragment ? (vertexOut[pair[id] ?: id] ?: [:]) : [:]
+			int nextIn = 0, nextOut = 0
+			int nextVarying = (outMap.values().max() ?: -1) + 1
+			int nextFree = (inMap.values().max() ?: -1) + 1
+			lines.each { String line ->
+				if (include && line.trim().startsWith('#version')) return
+				def l = line.replace('#moj_import', '#include')
+				def m = decl.matcher(l)
+				if ((vertex || fragment) && m.matches() && !l.contains('layout(')) {
+					String dir = m.group(3)
+					String name = (m.group(4) =~ /\s+\w+\s+(\w+)/)[0][1]
+					int loc
+					if (vertex && dir == 'in') {
+						loc = nextIn++
+					} else if (vertex) {
+						if (!outMap.containsKey(name)) outMap[name] = nextVarying++
+						loc = outMap[name]
+					} else if (dir == 'in') {
+						if (!inMap.containsKey(name)) {
+							inMap = new LinkedHashMap(inMap)
+							inMap[name] = nextFree++
+						}
+						loc = inMap[name]
+					} else {
+						loc = nextOut++
+					}
+					l = m.group(1) + 'layout(location = ' + loc + ') ' + (m.group(2) ?: '') + dir + m.group(4)
+				}
+				result << l
+				if ((vertex || fragment) && line.trim().startsWith('#version')) {
+					result << '#extension GL_ARB_separate_shader_objects : require'
+				}
+			}
+			if (vertex) vertexOut[id] = outMap
+			def text = result.join('\n') + '\n'
+			if (include) {
+				def guard = id.replaceAll(/[^A-Za-z0-9]/, '_').toUpperCase() + '_GLSL'
+				if (id == 'minecraft:include/fog') guard = 'MINECRAFT_FOG_GLSL'
+				text = '#ifndef ' + guard + '\n#define ' + guard + '\n' + text + '#endif\n'
+			}
+			f.setText(text, 'UTF-8')
+		}
+	}
+}

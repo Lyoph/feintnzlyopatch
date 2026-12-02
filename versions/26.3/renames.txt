@@ -1,0 +1,297 @@
+# Renames from 26.2 to 26.3, applied after 26.2's (see build.gradle).
+
+# --- The GPU API moved from com.mojang.blaze3d into com.mojang.renderpearl (dotted and descriptor forms)
+re:(?<![\w.])com\.mojang\.blaze3d\.GpuFormat(?![\w$]) -> com.mojang.renderpearl.api.GpuFormat
+re:com/mojang/blaze3d/GpuFormat(?=[;$]) -> com/mojang/renderpearl/api/GpuFormat
+re:(?<![\w.])com\.mojang\.blaze3d\.buffers\.GpuBuffer(?![\w$]) -> com.mojang.renderpearl.api.buffers.GpuBuffer
+re:com/mojang/blaze3d/buffers/GpuBuffer(?=[;$]) -> com/mojang/renderpearl/api/buffers/GpuBuffer
+re:(?<![\w.])com\.mojang\.blaze3d\.buffers\.GpuBufferSlice(?![\w$]) -> com.mojang.renderpearl.api.buffers.GpuBufferSlice
+re:com/mojang/blaze3d/buffers/GpuBufferSlice(?=[;$]) -> com/mojang/renderpearl/api/buffers/GpuBufferSlice
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.TransientMemory(?![\w$]) -> com.mojang.renderpearl.api.buffers.TransientMemory
+re:com/mojang/blaze3d/systems/TransientMemory(?=[;$]) -> com/mojang/renderpearl/api/buffers/TransientMemory
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.CommandEncoder(?![\w$]) -> com.mojang.renderpearl.api.commands.CommandEncoder
+re:com/mojang/blaze3d/systems/CommandEncoder(?=[;$]) -> com/mojang/renderpearl/api/commands/CommandEncoder
+re:(?<![\w.])com\.mojang\.blaze3d\.buffers\.GpuFence(?![\w$]) -> com.mojang.renderpearl.api.commands.GpuFence
+re:com/mojang/blaze3d/buffers/GpuFence(?=[;$]) -> com/mojang/renderpearl/api/commands/GpuFence
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuQuery(?![\w$]) -> com.mojang.renderpearl.api.commands.GpuQuery
+re:com/mojang/blaze3d/systems/GpuQuery(?=[;$]) -> com/mojang/renderpearl/api/commands/GpuQuery
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuQueryPool(?![\w$]) -> com.mojang.renderpearl.api.commands.GpuQueryPool
+re:com/mojang/blaze3d/systems/GpuQueryPool(?=[;$]) -> com/mojang/renderpearl/api/commands/GpuQueryPool
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.RenderPass(?![\w$]) -> com.mojang.renderpearl.api.commands.RenderPass
+re:com/mojang/blaze3d/systems/RenderPass(?=[;$]) -> com/mojang/renderpearl/api/commands/RenderPass
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.RenderPassDescriptor(?![\w$]) -> com.mojang.renderpearl.api.commands.RenderPassDescriptor
+re:com/mojang/blaze3d/systems/RenderPassDescriptor(?=[;$]) -> com/mojang/renderpearl/api/commands/RenderPassDescriptor
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.BackendCreationException(?![\w$]) -> com.mojang.renderpearl.api.device.BackendCreationException
+re:com/mojang/blaze3d/systems/BackendCreationException(?=[;$]) -> com/mojang/renderpearl/api/device/BackendCreationException
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.DeviceFeatures(?![\w$]) -> com.mojang.renderpearl.api.device.DeviceFeatures
+re:com/mojang/blaze3d/systems/DeviceFeatures(?=[;$]) -> com/mojang/renderpearl/api/device/DeviceFeatures
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.DeviceInfo(?![\w$]) -> com.mojang.renderpearl.api.device.DeviceInfo
+re:com/mojang/blaze3d/systems/DeviceInfo(?=[;$]) -> com/mojang/renderpearl/api/device/DeviceInfo
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.DeviceLimits(?![\w$]) -> com.mojang.renderpearl.api.device.DeviceLimits
+re:com/mojang/blaze3d/systems/DeviceLimits(?=[;$]) -> com/mojang/renderpearl/api/device/DeviceLimits
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.DeviceType(?![\w$]) -> com.mojang.renderpearl.api.device.DeviceType
+re:com/mojang/blaze3d/systems/DeviceType(?=[;$]) -> com/mojang/renderpearl/api/device/DeviceType
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuBackend(?![\w$]) -> com.mojang.renderpearl.api.device.GpuBackend
+re:com/mojang/blaze3d/systems/GpuBackend(?=[;$]) -> com/mojang/renderpearl/api/device/GpuBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.shaders\.GpuDebugOptions(?![\w$]) -> com.mojang.renderpearl.api.device.GpuDebugOptions
+re:com/mojang/blaze3d/shaders/GpuDebugOptions(?=[;$]) -> com/mojang/renderpearl/api/device/GpuDebugOptions
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuDevice(?![\w$]) -> com.mojang.renderpearl.api.device.GpuDevice
+re:com/mojang/blaze3d/systems/GpuDevice(?=[;$]) -> com/mojang/renderpearl/api/device/GpuDevice
+re:(?<![\w.])com\.mojang\.blaze3d\.GpuDeviceLossException(?![\w$]) -> com.mojang.renderpearl.api.device.GpuDeviceLossException
+re:com/mojang/blaze3d/GpuDeviceLossException(?=[;$]) -> com/mojang/renderpearl/api/device/GpuDeviceLossException
+re:(?<![\w.])com\.mojang\.blaze3d\.GpuOutOfMemoryException(?![\w$]) -> com.mojang.renderpearl.api.device.GpuOutOfMemoryException
+re:com/mojang/blaze3d/GpuOutOfMemoryException(?=[;$]) -> com/mojang/renderpearl/api/device/GpuOutOfMemoryException
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuSurface(?![\w$]) -> com.mojang.renderpearl.api.device.GpuSurface
+re:com/mojang/blaze3d/systems/GpuSurface(?=[;$]) -> com/mojang/renderpearl/api/device/GpuSurface
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.HintsAndWorkarounds(?![\w$]) -> com.mojang.renderpearl.api.device.HintsAndWorkarounds
+re:com/mojang/blaze3d/systems/HintsAndWorkarounds(?=[;$]) -> com/mojang/renderpearl/api/device/HintsAndWorkarounds
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.SurfaceException(?![\w$]) -> com.mojang.renderpearl.api.device.SurfaceException
+re:com/mojang/blaze3d/systems/SurfaceException(?=[;$]) -> com/mojang/renderpearl/api/device/SurfaceException
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.BindGroupLayout(?![\w$]) -> com.mojang.renderpearl.api.pipeline.BindGroupLayout
+re:com/mojang/blaze3d/pipeline/BindGroupLayout(?=[;$]) -> com/mojang/renderpearl/api/pipeline/BindGroupLayout
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.BlendEquation(?![\w$]) -> com.mojang.renderpearl.api.pipeline.BlendEquation
+re:com/mojang/blaze3d/pipeline/BlendEquation(?=[;$]) -> com/mojang/renderpearl/api/pipeline/BlendEquation
+re:(?<![\w.])com\.mojang\.blaze3d\.platform\.BlendFactor(?![\w$]) -> com.mojang.renderpearl.api.pipeline.BlendFactor
+re:com/mojang/blaze3d/platform/BlendFactor(?=[;$]) -> com/mojang/renderpearl/api/pipeline/BlendFactor
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.BlendFunction(?![\w$]) -> com.mojang.renderpearl.api.pipeline.BlendFunction
+re:com/mojang/blaze3d/pipeline/BlendFunction(?=[;$]) -> com/mojang/renderpearl/api/pipeline/BlendFunction
+re:(?<![\w.])com\.mojang\.blaze3d\.platform\.BlendOp(?![\w$]) -> com.mojang.renderpearl.api.pipeline.BlendOp
+re:com/mojang/blaze3d/platform/BlendOp(?=[;$]) -> com/mojang/renderpearl/api/pipeline/BlendOp
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.ColorTargetState(?![\w$]) -> com.mojang.renderpearl.api.pipeline.ColorTargetState
+re:com/mojang/blaze3d/pipeline/ColorTargetState(?=[;$]) -> com/mojang/renderpearl/api/pipeline/ColorTargetState
+re:(?<![\w.])com\.mojang\.blaze3d\.platform\.CompareOp(?![\w$]) -> com.mojang.renderpearl.api.pipeline.CompareOp
+re:com/mojang/blaze3d/platform/CompareOp(?=[;$]) -> com/mojang/renderpearl/api/pipeline/CompareOp
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.CompiledRenderPipeline(?![\w$]) -> com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline
+re:com/mojang/blaze3d/pipeline/CompiledRenderPipeline(?=[;$]) -> com/mojang/renderpearl/api/pipeline/CompiledRenderPipeline
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.DepthStencilState(?![\w$]) -> com.mojang.renderpearl.api.pipeline.DepthStencilState
+re:com/mojang/blaze3d/pipeline/DepthStencilState(?=[;$]) -> com/mojang/renderpearl/api/pipeline/DepthStencilState
+re:(?<![\w.])com\.mojang\.blaze3d\.IndexType(?![\w$]) -> com.mojang.renderpearl.api.pipeline.IndexType
+re:com/mojang/blaze3d/IndexType(?=[;$]) -> com/mojang/renderpearl/api/pipeline/IndexType
+re:(?<![\w.])com\.mojang\.blaze3d\.platform\.PolygonMode(?![\w$]) -> com.mojang.renderpearl.api.pipeline.PolygonMode
+re:com/mojang/blaze3d/platform/PolygonMode(?=[;$]) -> com/mojang/renderpearl/api/pipeline/PolygonMode
+re:(?<![\w.])com\.mojang\.blaze3d\.PrimitiveTopology(?![\w$]) -> com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+re:com/mojang/blaze3d/PrimitiveTopology(?=[;$]) -> com/mojang/renderpearl/api/pipeline/PrimitiveTopology
+re:(?<![\w.])com\.mojang\.blaze3d\.pipeline\.RenderPipeline(?![\w$]) -> com.mojang.renderpearl.api.pipeline.RenderPipeline
+re:com/mojang/blaze3d/pipeline/RenderPipeline(?=[;$]) -> com/mojang/renderpearl/api/pipeline/RenderPipeline
+re:(?<![\w.])com\.mojang\.blaze3d\.shaders\.ShaderSource(?![\w$]) -> com.mojang.renderpearl.api.pipeline.ShaderSource
+re:com/mojang/blaze3d/shaders/ShaderSource(?=[;$]) -> com/mojang/renderpearl/api/pipeline/ShaderSource
+re:(?<![\w.])com\.mojang\.blaze3d\.shaders\.ShaderType(?![\w$]) -> com.mojang.renderpearl.api.pipeline.ShaderType
+re:com/mojang/blaze3d/shaders/ShaderType(?=[;$]) -> com/mojang/renderpearl/api/pipeline/ShaderType
+re:(?<![\w.])com\.mojang\.blaze3d\.shaders\.UniformType(?![\w$]) -> com.mojang.renderpearl.api.pipeline.UniformType
+re:com/mojang/blaze3d/shaders/UniformType(?=[;$]) -> com/mojang/renderpearl/api/pipeline/UniformType
+re:(?<![\w.])com\.mojang\.blaze3d\.textures\.AddressMode(?![\w$]) -> com.mojang.renderpearl.api.textures.AddressMode
+re:com/mojang/blaze3d/textures/AddressMode(?=[;$]) -> com/mojang/renderpearl/api/textures/AddressMode
+re:(?<![\w.])com\.mojang\.blaze3d\.textures\.FilterMode(?![\w$]) -> com.mojang.renderpearl.api.textures.FilterMode
+re:com/mojang/blaze3d/textures/FilterMode(?=[;$]) -> com/mojang/renderpearl/api/textures/FilterMode
+re:(?<![\w.])com\.mojang\.blaze3d\.textures\.GpuSampler(?![\w$]) -> com.mojang.renderpearl.api.textures.GpuSampler
+re:com/mojang/blaze3d/textures/GpuSampler(?=[;$]) -> com/mojang/renderpearl/api/textures/GpuSampler
+re:(?<![\w.])com\.mojang\.blaze3d\.textures\.GpuTexture(?![\w$]) -> com.mojang.renderpearl.api.textures.GpuTexture
+re:com/mojang/blaze3d/textures/GpuTexture(?=[;$]) -> com/mojang/renderpearl/api/textures/GpuTexture
+re:(?<![\w.])com\.mojang\.blaze3d\.textures\.GpuTextureView(?![\w$]) -> com.mojang.renderpearl.api.textures.GpuTextureView
+re:com/mojang/blaze3d/textures/GpuTextureView(?=[;$]) -> com/mojang/renderpearl/api/textures/GpuTextureView
+re:(?<![\w.])com\.mojang\.blaze3d\.vertex\.VertexFormat(?![\w$]) -> com.mojang.renderpearl.api.vertex.VertexFormat
+re:com/mojang/blaze3d/vertex/VertexFormat(?=[;$]) -> com/mojang/renderpearl/api/vertex/VertexFormat
+re:(?<![\w.])com\.mojang\.blaze3d\.vertex\.VertexFormatElement(?![\w$]) -> com.mojang.renderpearl.api.vertex.VertexFormatElement
+re:com/mojang/blaze3d/vertex/VertexFormatElement(?=[;$]) -> com/mojang/renderpearl/api/vertex/VertexFormatElement
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.CommandEncoderBackend(?![\w$]) -> com.mojang.renderpearl.backend.api.CommandEncoderBackend
+re:com/mojang/blaze3d/systems/CommandEncoderBackend(?=[;$]) -> com/mojang/renderpearl/backend/api/CommandEncoderBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuDeviceBackend(?![\w$]) -> com.mojang.renderpearl.backend.api.GpuDeviceBackend
+re:com/mojang/blaze3d/systems/GpuDeviceBackend(?=[;$]) -> com/mojang/renderpearl/backend/api/GpuDeviceBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.GpuSurfaceBackend(?![\w$]) -> com.mojang.renderpearl.backend.api.GpuSurfaceBackend
+re:com/mojang/blaze3d/systems/GpuSurfaceBackend(?=[;$]) -> com/mojang/renderpearl/backend/api/GpuSurfaceBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.RenderPassBackend(?![\w$]) -> com.mojang.renderpearl.backend.api.RenderPassBackend
+re:com/mojang/blaze3d/systems/RenderPassBackend(?=[;$]) -> com/mojang/renderpearl/backend/api/RenderPassBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.BufferStorage(?![\w$]) -> com.mojang.renderpearl.backend.opengl.BufferStorage
+re:com/mojang/blaze3d/opengl/BufferStorage(?=[;$]) -> com/mojang/renderpearl/backend/opengl/BufferStorage
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.DirectStateAccess(?![\w$]) -> com.mojang.renderpearl.backend.opengl.DirectStateAccess
+re:com/mojang/blaze3d/opengl/DirectStateAccess(?=[;$]) -> com/mojang/renderpearl/backend/opengl/DirectStateAccess
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.FrameBufferAttachment(?![\w$]) -> com.mojang.renderpearl.backend.opengl.FrameBufferAttachment
+re:com/mojang/blaze3d/opengl/FrameBufferAttachment(?=[;$]) -> com/mojang/renderpearl/backend/opengl/FrameBufferAttachment
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.FrameBufferCache(?![\w$]) -> com.mojang.renderpearl.backend.opengl.FrameBufferCache
+re:com/mojang/blaze3d/opengl/FrameBufferCache(?=[;$]) -> com/mojang/renderpearl/backend/opengl/FrameBufferCache
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlBackend(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlBackend
+re:com/mojang/blaze3d/opengl/GlBackend(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlBuffer(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlBuffer
+re:com/mojang/blaze3d/opengl/GlBuffer(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlBuffer
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlCommandEncoder(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlCommandEncoder
+re:com/mojang/blaze3d/opengl/GlCommandEncoder(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlCommandEncoder
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlConst(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlConst
+re:com/mojang/blaze3d/opengl/GlConst(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlConst
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlDebug(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlDebug
+re:com/mojang/blaze3d/opengl/GlDebug(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlDebug
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlDebugLabel(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlDebugLabel
+re:com/mojang/blaze3d/opengl/GlDebugLabel(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlDebugLabel
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlDevice(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlDevice
+re:com/mojang/blaze3d/opengl/GlDevice(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlDevice
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlFence(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlFence
+re:com/mojang/blaze3d/opengl/GlFence(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlFence
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlHeuristics(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlHeuristics
+re:com/mojang/blaze3d/opengl/GlHeuristics(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlHeuristics
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlProgram(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlProgram
+re:com/mojang/blaze3d/opengl/GlProgram(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlProgram
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlQueryPool(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlQueryPool
+re:com/mojang/blaze3d/opengl/GlQueryPool(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlQueryPool
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlRenderPass(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlRenderPass
+re:com/mojang/blaze3d/opengl/GlRenderPass(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlRenderPass
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlRenderPipeline(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlRenderPipeline
+re:com/mojang/blaze3d/opengl/GlRenderPipeline(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlRenderPipeline
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlSampler(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlSampler
+re:com/mojang/blaze3d/opengl/GlSampler(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlSampler
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlShaderModule(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlShaderModule
+re:com/mojang/blaze3d/opengl/GlShaderModule(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlShaderModule
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlStateManager(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlStateManager
+re:com/mojang/blaze3d/opengl/GlStateManager(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlStateManager
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlSurface(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlSurface
+re:com/mojang/blaze3d/opengl/GlSurface(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlSurface
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlTexture(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlTexture
+re:com/mojang/blaze3d/opengl/GlTexture(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlTexture
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlTextureView(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlTextureView
+re:com/mojang/blaze3d/opengl/GlTextureView(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlTextureView
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlTransientMemory(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlTransientMemory
+re:com/mojang/blaze3d/opengl/GlTransientMemory(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlTransientMemory
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.GlUtil(?![\w$]) -> com.mojang.renderpearl.backend.opengl.GlUtil
+re:com/mojang/blaze3d/opengl/GlUtil(?=[;$]) -> com/mojang/renderpearl/backend/opengl/GlUtil
+re:(?<![\w.])com\.mojang\.blaze3d\.opengl\.Uniform(?![\w$]) -> com.mojang.renderpearl.backend.opengl.Uniform
+re:com/mojang/blaze3d/opengl/Uniform(?=[;$]) -> com/mojang/renderpearl/backend/opengl/Uniform
+re:(?<![\w.])com\.mojang\.blaze3d\.util\.TransientBlockAllocator(?![\w$]) -> com.mojang.renderpearl.backend.util.TransientBlockAllocator
+re:com/mojang/blaze3d/util/TransientBlockAllocator(?=[;$]) -> com/mojang/renderpearl/backend/util/TransientBlockAllocator
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.Destroyable(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.Destroyable
+re:com/mojang/blaze3d/vulkan/Destroyable(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/Destroyable
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.DestructionQueue(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.DestructionQueue
+re:com/mojang/blaze3d/vulkan/DestructionQueue(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/DestructionQueue
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanBackend(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanBackend
+re:com/mojang/blaze3d/vulkan/VulkanBackend(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanBackend
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanCommandEncoder(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder
+re:com/mojang/blaze3d/vulkan/VulkanCommandEncoder(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanCommandPool(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanCommandPool
+re:com/mojang/blaze3d/vulkan/VulkanCommandPool(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanCommandPool
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanConst(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanConst
+re:com/mojang/blaze3d/vulkan/VulkanConst(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanConst
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanDebug(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanDebug
+re:com/mojang/blaze3d/vulkan/VulkanDebug(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanDebug
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanDevice(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanDevice
+re:com/mojang/blaze3d/vulkan/VulkanDevice(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanDevice
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanGpuBuffer(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer
+re:com/mojang/blaze3d/vulkan/VulkanGpuBuffer(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanGpuBuffer
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanGpuSampler(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanGpuSampler
+re:com/mojang/blaze3d/vulkan/VulkanGpuSampler(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanGpuSampler
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanGpuSurface(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface
+re:com/mojang/blaze3d/vulkan/VulkanGpuSurface(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanGpuSurface
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanGpuTexture(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture
+re:com/mojang/blaze3d/vulkan/VulkanGpuTexture(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanGpuTexture
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanGpuTextureView(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView
+re:com/mojang/blaze3d/vulkan/VulkanGpuTextureView(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanGpuTextureView
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanInstance(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanInstance
+re:com/mojang/blaze3d/vulkan/VulkanInstance(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanInstance
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanPhysicalDevice(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanPhysicalDevice
+re:com/mojang/blaze3d/vulkan/VulkanPhysicalDevice(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanPhysicalDevice
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanQueryPool(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanQueryPool
+re:com/mojang/blaze3d/vulkan/VulkanQueryPool(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanQueryPool
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanQueue(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanQueue
+re:com/mojang/blaze3d/vulkan/VulkanQueue(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanQueue
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanRenderPass(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanRenderPass
+re:com/mojang/blaze3d/vulkan/VulkanRenderPass(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanRenderPass
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanRenderPipeline(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline
+re:com/mojang/blaze3d/vulkan/VulkanRenderPipeline(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanRenderPipeline
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanTransientMemory(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanTransientMemory
+re:com/mojang/blaze3d/vulkan/VulkanTransientMemory(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanTransientMemory
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.VulkanUtils(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.VulkanUtils
+re:com/mojang/blaze3d/vulkan/VulkanUtils(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/VulkanUtils
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.checkpoints\.AbstractCheckpointStorage(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.checkpoints.AbstractCheckpointStorage
+re:com/mojang/blaze3d/vulkan/checkpoints/AbstractCheckpointStorage(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/checkpoints/AbstractCheckpointStorage
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.checkpoints\.AmdCheckpointExtension(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.checkpoints.AmdCheckpointExtension
+re:com/mojang/blaze3d/vulkan/checkpoints/AmdCheckpointExtension(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/checkpoints/AmdCheckpointExtension
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.checkpoints\.CheckpointExtension(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.checkpoints.CheckpointExtension
+re:com/mojang/blaze3d/vulkan/checkpoints/CheckpointExtension(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/checkpoints/CheckpointExtension
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.checkpoints\.NoopCheckpointExtension(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.checkpoints.NoopCheckpointExtension
+re:com/mojang/blaze3d/vulkan/checkpoints/NoopCheckpointExtension(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/checkpoints/NoopCheckpointExtension
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.checkpoints\.NvidiaCheckpointExtension(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.checkpoints.NvidiaCheckpointExtension
+re:com/mojang/blaze3d/vulkan/checkpoints/NvidiaCheckpointExtension(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/checkpoints/NvidiaCheckpointExtension
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.init\.VulkanFeature(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.init.VulkanFeature
+re:com/mojang/blaze3d/vulkan/init/VulkanFeature(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/init/VulkanFeature
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.init\.VulkanPNextStruct(?![\w$]) -> com.mojang.renderpearl.backend.vulkan.init.VulkanPNextStruct
+re:com/mojang/blaze3d/vulkan/init/VulkanPNextStruct(?=[;$]) -> com/mojang/renderpearl/backend/vulkan/init/VulkanPNextStruct
+re:(?<![\w.])com\.mojang\.blaze3d\.systems\.TracyGpuProfiler(?![\w$]) -> com.mojang.renderpearl.frontend.TracyGpuProfiler
+re:com/mojang/blaze3d/systems/TracyGpuProfiler(?=[;$]) -> com/mojang/renderpearl/frontend/TracyGpuProfiler
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.glsl\.GlslCompiler(?![\w$]) -> com.mojang.renderpearl.frontend.shaders.GlslCompiler
+re:com/mojang/blaze3d/vulkan/glsl/GlslCompiler(?=[;$]) -> com/mojang/renderpearl/frontend/shaders/GlslCompiler
+re:(?<![\w.])com\.mojang\.blaze3d\.vulkan\.glsl\.ShaderCompileException(?![\w$]) -> com.mojang.renderpearl.util.ShaderCompileException
+re:com/mojang/blaze3d/vulkan/glsl/ShaderCompileException(?=[;$]) -> com/mojang/renderpearl/util/ShaderCompileException
+
+# --- Textures bind through setUniform; bind group layouts list samplers as combined image samplers
+re:\.bindTexture\( -> .setUniform(
+re:\.withSampler\(("[^"]*")\) -> .withUniform($1, com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)
+
+# --- PoseStack rotates by quaternion with rotate (mulPose takes matrices)
+in Knives.java,CustomAnimations.java,Music.java,PlaceAnimation.java,BedrockModel.java,FirstPersonAnimations.java,GroundQuake.java: re:\.mulPose\( -> .rotate(
+
+# --- Texture targets take their colour and depth formats
+in FeintAuraRenderer.java: re:new TextureTarget\(id\.toString\(\), width, height, true, com\.mojang\.renderpearl\.api\.GpuFormat\.RGBA8_UNORM\) -> new TextureTarget(id.toString(), width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT)
+
+# --- Smaller 26.3 changes
+in Knives.java: re:\.rotate\((new Matrix4f|at\.invert) -> .mulPose($1
+in FeintModulesScreen.java: re:org\.lwjgl\.glfw\.GLFW\.GLFW_MOUSE_BUTTON_RIGHT -> com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+in FeintModulesScreen.java: re:InputConstants\.Type\.KEYSYM -> InputConstants.Type.KEYBOARD
+in JiggleEditorScreen.java: re:e\.button\(\) == 0\b -> e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+re:RenderTypes\.entityTranslucentCullItemTarget\( -> RenderTypes.entityTranslucentCull(
+in FeintTitleScreen.java: re:new OptionsScreen\(this, minecraft\.options, false\) -> new OptionsScreen(this, minecraft.options)
+in DevShots.java: re:new net\.minecraft\.client\.gui\.screens\.TitleScreen\(\), mc\.options, false\) -> new net.minecraft.client.gui.screens.TitleScreen(), mc.options)
+in GlassOptionsScreen.java: re:super\(parent, net\.minecraft\.client\.Minecraft\.getInstance\(\)\.options, net\.minecraft\.client\.Minecraft\.getInstance\(\)\.level != null\) -> super(parent, net.minecraft.client.Minecraft.getInstance().options)
+
+# --- Ore simulation: a feature holds its own targets; placing goes through FeaturePlacer
+in OreSimulator.java: re:^import net\.minecraft\.world\.level\.levelgen\.feature\.configurations\.OreConfiguration;$ -> 
+in OreSimulator.java: re:VanillaRegistries\.createLookup\(\) -> VanillaRegistries.createWorldLookup()
+in OreSimulator.java: re:if \(!\(configured\.feature\(\) instanceof OreFeature\) && !\(configured\.feature\(\) instanceof ScatteredOreFeature\)\) \{ -> if (!(configured instanceof net.minecraft.world.level.levelgen.feature.AbstractOreFeature)) {
+in OreSimulator.java: re:configured\.config\(\) instanceof OreConfiguration config -> configured instanceof net.minecraft.world.level.levelgen.feature.AbstractOreFeature config
+in OreSimulator.java: re:config\.targetStates\.stream\(\)\.map\(t\s->\st\.state\) -> config.targetStates().stream().map(t -> t.state())
+in OreSimulator.java: re:ore\.feature\(\)\.placeWithBiomeCheck\(level, setup\.generator\(\), random, origin\) -> new net.minecraft.world.level.levelgen.placement.FeaturePlacer(level, setup.generator()).placeWithBiomeCheck(ore.feature(), random, origin)
+
+# --- Packets are records
+in ClientPacketLightMixin.java: re:data\.getBlockYMask\(\) -> data.blockYMask()
+in ClientPacketLightMixin.java: re:data\.getEmptyBlockYMask\(\) -> data.emptyBlockYMask()
+in ClientPacketLightMixin.java: re:data\.getBlockUpdates\(\) -> data.blockUpdates()
+in VanillaHitParticlesMixin.java: re:\bpacket\.getParticle\(\) -> packet.particle()
+in VanillaHitParticlesMixin.java: re:\bpacket\.getX\(\) -> packet.x()
+in VanillaHitParticlesMixin.java: re:\bpacket\.getY\(\) -> packet.y()
+in VanillaHitParticlesMixin.java: re:\bpacket\.getZ\(\) -> packet.z()
+
+# --- 26.3 has no per-render-type output target: glow sources draw straight into the scene
+in ChamsRenderTypes.java: re:^\s*setup\.setOutputTarget\(GlowBuffer\.TARGET\);$ -> 
+in GlowBuffer.java: re:^import net\.minecraft\.client\.renderer\.rendertype\.OutputTarget;$ -> 
+in GlowBuffer.java: re:public static final OutputTarget TARGET = new OutputTarget\("feintcore_glow",$ -> public static final java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderTarget> TARGET = java.util.Objects.requireNonNull(
+
+# --- The aura renderer's passes take compiled pipelines
+in aura/client/render/Fx.java,aura/client/render/Meshes.java: re:pass\.setPipeline\(([^;]*)\);$ -> pass.setPipeline(com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline($1));
+in ChunkSectionsMaterialMixin.java: re:pass\.setPipeline\(selected\); -> pass.setPipeline(com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(selected));
+in StreamproofRenderer.java: re:^\s*mc\.getWindow\(\)\.toggleFullScreen\(\);$ -> 
+
+# --- Swings are described by the render state's current swing
+in CustomModels.java: re:state\.attackTime\b -> state.swingAnimation
+in CustomModels.java: re:state\.attackArm == -> (state.currentSwing != null ? state.currentSwing.hand().asArm(state.mainArm) : null) ==
+
+# --- Sky colours are vectors
+in LevelExtractorAmbienceMixin.java: re:= ambience\.skyColor\(\); -> = net.minecraft.util.ARGB.vector3fFromRGB24(ambience.skyColor());
+
+# --- The end crystal is submitted with its texture and no block-cracking overlay
+in EndCrystalRendererMixin.java: re:Lnet/minecraft/resources/Identifier;IIILnet/minecraft/client/renderer/feature/ModelFeatureRenderer\$CrumblingOverlay;\)V -> Lnet/minecraft/resources/Identifier;III)V
+in EndCrystalRendererMixin.java: re:int light, int overlay, int outline, ModelFeatureRenderer\.CrumblingOverlay crumbling\) \{ -> int light, int overlay, int outline) {
+in EndCrystalRendererMixin.java: re:collector\.submitModel\(model, state, pose, texture, light, overlay, outline, crumbling\) -> collector.submitModel(model, state, pose, texture, light, overlay, outline)
+
+# --- Mixin targets renamed or re-signed in 26.3
+in LivingEntitySwingMixin.java: re:"getAttackAnim" -> "getSwingAnimation"
+in LivingEntitySwingMixin.java: re:"getCurrentSwingDuration" -> "getModifiedSwingDuration"
+in LivingEntitySwingMixin.java: re:feint\$swingSpeed\(CallbackInfoReturnable -> feint\$swingSpeed(net.minecraft.world.item.component.SwingAnimation animation, CallbackInfoReturnable
+in VanillaBreakParticlesMixin.java: re:"addBreakingBlockEffect" -> "addBreakingBlockEffects"
+in VanillaCorpseMixin.java: re:double x, double y, double z,$ -> double x, double y, double z, float partialTicks,
+in GlintOptionsMixin.java: re:GlobalSettingsUniform;update\(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z\)V -> GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V
+in StreamproofGameRendererMixin.java: re:GameRenderer;renderLevel\(Lnet/minecraft/client/DeltaTracker;\)V -> GameRenderer;renderLevel()V
+in SkyRendererMixin.java: re:feint\$sky\(int skyColor, -> feint\$sky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc skyVector,
+in SkyRendererMixin.java: re:feint\$celestials\(com\.mojang\.blaze3d\.vertex\.PoseStack pose -> feint\$celestials(com.mojang.renderpearl.api.commands.RenderPass pass, com.mojang.blaze3d.vertex.PoseStack pose
+in BodySnapshotMixin.java: re:client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer\$CrumblingOverlay;\)V" -> client/renderer/texture/UvMapping;I)V"
+in WorldEffectClockMixin.java: re:@Mixin\(net\.minecraft\.client\.ClientClockManager\.class\) -> @Mixin(net.minecraft.client.ClientClockManager.ClientClockInstance.class)
+in WorldEffectClockMixin.java: re:"getTotalTicks" -> "totalTicks"
+in SkyRendererMixin.java: re:org\.joml\.Vector3fc skyVector, CallbackInfo ci\) \{$ -> org.joml.Vector3fc skyVector, CallbackInfo ci) { int skyColor = net.minecraft.util.ARGB.colorFromVector3f(skyVector);
+# 26.3 hands the sky its open render pass: the custom skybox draws into it rather than opening its own
+in SkyRendererMixin.java: re:private void feint\$endSky\(CallbackInfo ci\) \{ -> private void feint\$endSky(com.mojang.renderpearl.api.commands.RenderPass pass, CallbackInfo ci) {
+in SkyRendererMixin.java: re:Skybox\.render\(feint\$target\(\), (skyColor|0)\) -> feint\$intoPass(pass, $1)
+in SkyRendererMixin.java: re:^(\s*)private RenderTarget feint\$target\(\) \{$ -> $1private static boolean feint\$intoPass(com.mojang.renderpearl.api.commands.RenderPass pass, int skyColor) { dev.feintclient.core.client.render.SkyboxRenderer.drawInto(pass); try { return Skybox.render(net.minecraft.client.Minecraft.getInstance().gameRenderer.mainRenderTarget(), skyColor); } finally { dev.feintclient.core.client.render.SkyboxRenderer.drawInto(null); } }$1private RenderTarget feint\$target() {

@@ -1,0 +1,488 @@
+{
+  "ui.tap": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/tap1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/tap2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/tap3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.soft": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/soft1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/soft2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/soft3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.hover": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/hover1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/hover2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/hover3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.tick": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/tick1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/tick2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/tick3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.on": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/on1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/on2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/on3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.off": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/off1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/off2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/off3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.open": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/open1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/open2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/open3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.close": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/close1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/close2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/close3",
+        "preload": true
+      }
+    ]
+  },
+  "ui.pluck": {
+    "sounds": [
+      {
+        "name": "feintcore:ui/pluck1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/pluck2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:ui/pluck3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.pop": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/pop1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/pop2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/pop3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.punch": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/punch1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/punch2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/punch3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.crit": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/crit1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/crit2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/crit3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.tick": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/tick1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/tick2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/tick3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.thud": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/thud1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/thud2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/thud3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.snap": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/snap1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/snap2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/snap3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.crunch": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/crunch1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/crunch2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/crunch3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.coin": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/coin1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/coin2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/coin3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.ding": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/ding1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/ding2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/ding3",
+        "preload": true
+      }
+    ]
+  },
+  "hit.bubble": {
+    "sounds": [
+      {
+        "name": "feintcore:hit/bubble1",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/bubble2",
+        "preload": true
+      },
+      {
+        "name": "feintcore:hit/bubble3",
+        "preload": true
+      }
+    ]
+  },
+  "knife.bknife_draw01": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_draw01"
+      }
+    ]
+  },
+  "knife.bknife_draw02": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_draw02"
+      }
+    ]
+  },
+  "knife.bknife_look01_a": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look01_a"
+      }
+    ]
+  },
+  "knife.bknife_look01_ab": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look01_ab"
+      }
+    ]
+  },
+  "knife.bknife_look01_b": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look01_b"
+      }
+    ]
+  },
+  "knife.bknife_look02_a": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look02_a"
+      }
+    ]
+  },
+  "knife.bknife_look02_ab": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look02_ab"
+      }
+    ]
+  },
+  "knife.bknife_look02_b": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look02_b"
+      }
+    ]
+  },
+  "knife.bknife_look03_a": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look03_a"
+      }
+    ]
+  },
+  "knife.bknife_look03_ab": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look03_ab"
+      }
+    ]
+  },
+  "knife.bknife_look03_b": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/bknife_look03_b"
+      }
+    ]
+  },
+  "knife.knife_deploy1": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_deploy1"
+      }
+    ]
+  },
+  "knife.knife_push_attack1_heavy_01": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_attack1_heavy_01"
+      }
+    ]
+  },
+  "knife.knife_push_attack1_heavy_02": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_attack1_heavy_02"
+      }
+    ]
+  },
+  "knife.knife_push_attack1_heavy_03": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_attack1_heavy_03"
+      }
+    ]
+  },
+  "knife.knife_push_attack1_heavy_04": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_attack1_heavy_04"
+      }
+    ]
+  },
+  "knife.knife_push_draw": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_draw"
+      }
+    ]
+  },
+  "knife.knife_push_lookat_end": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_lookat_end"
+      }
+    ]
+  },
+  "knife.knife_push_lookat_start": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_push_lookat_start"
+      }
+    ]
+  },
+  "knife.knife_slash1": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_slash1"
+      }
+    ]
+  },
+  "knife.knife_slash2": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/knife_slash2"
+      }
+    ]
+  },
+  "knife.stilletto_draw_01": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/stilletto_draw_01"
+      }
+    ]
+  },
+  "knife.stilletto_flip_01": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/stilletto_flip_01"
+      }
+    ]
+  },
+  "knife.stilletto_flip_02": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/stilletto_flip_02"
+      }
+    ]
+  },
+  "knife.stilletto_flip_03": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/stilletto_flip_03"
+      }
+    ]
+  },
+  "knife.stilletto_flip_04": {
+    "sounds": [
+      {
+        "name": "feintcore:knife/stilletto_flip_04"
+      }
+    ]
+  }
+}

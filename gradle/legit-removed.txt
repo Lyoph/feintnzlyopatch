@@ -1,0 +1,137 @@
+# Files left out of the Legit build (see gradle/edition.gradle) (paths relative to src/, Ant patterns). Everything that gives an advantage over
+# other players: combat, HvH, movement, world automation, player automation, ESP/X-ray style information, and the
+# mixins and helpers only those modules use. Mixins listed here are dropped from the mixin configs automatically.
+# Code in shared files that uses these is wrapped in // <cheats> ... // </cheats> marker lines.
+
+# Whole categories
+client/java/dev/feintclient/core/client/modules/combat/**
+client/java/dev/feintclient/core/client/modules/movement/**
+client/java/dev/feintclient/core/client/modules/world/**
+
+# Client
+client/java/dev/feintclient/core/client/modules/client/AllLegit.java
+client/java/dev/feintclient/core/client/modules/client/CustomRotations.java
+
+# Cosmetics that change what the server sees
+client/java/dev/feintclient/core/client/modules/cosmetic/Spinbot.java
+
+# Player automation and information
+client/java/dev/feintclient/core/client/modules/player/AntiAFK.java
+client/java/dev/feintclient/core/client/modules/player/AutoArmor.java
+client/java/dev/feintclient/core/client/modules/player/AutoEat.java
+client/java/dev/feintclient/core/client/modules/player/AutoFish.java
+client/java/dev/feintclient/core/client/modules/player/AutoGapple.java
+client/java/dev/feintclient/core/client/modules/player/AutoLeave.java
+client/java/dev/feintclient/core/client/modules/player/AutoMend.java
+client/java/dev/feintclient/core/client/modules/player/AutoReconnect.java
+client/java/dev/feintclient/core/client/modules/player/AutoRelog.java
+client/java/dev/feintclient/core/client/modules/player/AutoRespawn.java
+client/java/dev/feintclient/core/client/modules/player/AutoTool.java
+client/java/dev/feintclient/core/client/modules/player/AutoTotem.java
+client/java/dev/feintclient/core/client/modules/player/AutoWalk.java
+client/java/dev/feintclient/core/client/modules/player/ChestStealer.java
+client/java/dev/feintclient/core/client/modules/player/DonutRegion.java
+client/java/dev/feintclient/core/client/modules/player/InventoryManager.java
+client/java/dev/feintclient/core/client/modules/player/InventoryTweaks.java
+client/java/dev/feintclient/core/client/modules/player/KeyPearl.java
+client/java/dev/feintclient/core/client/modules/player/MiddleClickFriend.java
+client/java/dev/feintclient/core/client/modules/player/Notifier.java
+client/java/dev/feintclient/core/client/modules/player/PearlFollow.java
+client/java/dev/feintclient/core/client/modules/player/PlayerDetection.java
+client/java/dev/feintclient/core/client/modules/player/Refill.java
+client/java/dev/feintclient/core/client/modules/player/StaffDisplay.java
+client/java/dev/feintclient/core/client/modules/player/StashDisconnect.java
+client/java/dev/feintclient/core/client/modules/player/Targets.java
+
+# Render modules that show what you could not otherwise see
+client/java/dev/feintclient/core/client/modules/render/BlockESP.java
+client/java/dev/feintclient/core/client/modules/render/ChunkFinder.java
+client/java/dev/feintclient/core/client/modules/render/Esp.java
+client/java/dev/feintclient/core/client/modules/render/Freecam.java
+client/java/dev/feintclient/core/client/modules/render/ItemESP.java
+client/java/dev/feintclient/core/client/modules/render/LogoutSpots.java
+client/java/dev/feintclient/core/client/modules/render/Nametags.java
+client/java/dev/feintclient/core/client/modules/render/OreESP.java
+client/java/dev/feintclient/core/client/modules/render/OreSim.java
+client/java/dev/feintclient/core/client/modules/render/SpawnerNotifier.java
+client/java/dev/feintclient/core/client/modules/render/Spoof.java
+client/java/dev/feintclient/core/client/modules/render/StashFinder.java
+client/java/dev/feintclient/core/client/modules/render/StorageESP.java
+client/java/dev/feintclient/core/client/modules/render/StorageRadar.java
+client/java/dev/feintclient/core/client/modules/render/SusChunkFinder.java
+client/java/dev/feintclient/core/client/modules/render/Tracers.java
+client/java/dev/feintclient/core/client/modules/render/Trajectories.java
+client/java/dev/feintclient/core/client/modules/render/Xray.java
+
+# Events only cheat modules listen to
+client/java/dev/feintclient/core/client/event/MovementInputEvents.java
+
+# Mixins that only exist for the modules above
+client/java/dev/feintclient/core/client/mixin/AutoEatHoldMixin.java
+client/java/dev/feintclient/core/client/mixin/ConnectionBlinkMixin.java
+client/java/dev/feintclient/core/client/mixin/ContainerScreenTweaksMixin.java
+client/java/dev/feintclient/core/client/mixin/CrystalTrackingMixin.java
+client/java/dev/feintclient/core/client/mixin/ElytraStopRenderMixin.java
+client/java/dev/feintclient/core/client/mixin/EntityGlowMixin.java
+client/java/dev/feintclient/core/client/mixin/FireworkBoostMixin.java
+client/java/dev/feintclient/core/client/mixin/GhostCapeMixin.java
+client/java/dev/feintclient/core/client/mixin/GhostEntitiesMixin.java
+client/java/dev/feintclient/core/client/mixin/GhostModelMixin.java
+client/java/dev/feintclient/core/client/mixin/HighJumpMixin.java
+client/java/dev/feintclient/core/client/mixin/InventoryProtectMixin.java
+client/java/dev/feintclient/core/client/mixin/ItemUseRotationMixin.java
+client/java/dev/feintclient/core/client/mixin/KnockbackMixin.java
+client/java/dev/feintclient/core/client/mixin/LivingEntitySpinMixin.java
+client/java/dev/feintclient/core/client/mixin/LocalPlayerDropMixin.java
+client/java/dev/feintclient/core/client/mixin/MiningDelayMixin.java
+client/java/dev/feintclient/core/client/mixin/MoveFixLivingMixin.java
+client/java/dev/feintclient/core/client/mixin/MovementInputMixin.java
+client/java/dev/feintclient/core/client/mixin/PlayerNoclipMixin.java
+client/java/dev/feintclient/core/client/mixin/PlayerReachMixin.java
+client/java/dev/feintclient/core/client/mixin/ScaffoldSprintMixin.java
+client/java/dev/feintclient/core/client/mixin/ServerRotationModelMixin.java
+client/java/dev/feintclient/core/client/mixin/SidebarSpoofMixin.java
+client/java/dev/feintclient/core/client/mixin/SilentLookMixin.java
+client/java/dev/feintclient/core/client/mixin/SilentRotationMixin.java
+client/java/dev/feintclient/core/client/mixin/TabSpoofMixin.java
+client/java/dev/feintclient/core/client/mixin/TextSpoofMixin.java
+client/java/dev/feintclient/core/client/mixin/TimerTickRateMixin.java
+client/java/dev/feintclient/core/client/mixin/XCarryMixin.java
+# Movement and aim hooks that only cheat modules drive
+client/java/dev/feintclient/core/client/mixin/BaritoneLookMixin.java
+client/java/dev/feintclient/core/client/mixin/MoveFixJumpMixin.java
+client/java/dev/feintclient/core/client/mixin/MoveFixYawMixin.java
+client/java/dev/feintclient/core/client/mixin/NoSlowMixin.java
+client/java/dev/feintclient/core/client/mixin/ShotAimMixin.java
+client/java/dev/feintclient/core/client/mixin/StuckInBlockMixin.java
+client/java/dev/feintclient/core/client/mixin/VehicleNoclipMixin.java
+
+# Helpers only the modules above use
+client/java/dev/feintclient/core/client/modules/SchemaModule.java
+client/java/dev/feintclient/core/client/modules/SchemaModules.java
+client/java/dev/feintclient/core/client/input/BindStrings.java
+client/java/dev/feintclient/core/client/event/PlayerTickEvents.java
+client/java/dev/feintclient/core/client/render/TrapBoxRenderer.java
+client/java/dev/feintclient/core/client/util/AimSmoother.java
+client/java/dev/feintclient/core/client/util/BaritoneBridge.java
+client/java/dev/feintclient/core/client/util/ChunkScan.java
+client/java/dev/feintclient/core/client/util/ContainerScreenHelper.java
+client/java/dev/feintclient/core/client/util/CrystalDamage.java
+client/java/dev/feintclient/core/client/util/Elytra.java
+client/java/dev/feintclient/core/client/util/GrimLenience.java
+client/java/dev/feintclient/core/client/util/HitTiming.java
+client/java/dev/feintclient/core/client/util/InventoryHelper.java
+client/java/dev/feintclient/core/client/util/LegitAim.java
+client/java/dev/feintclient/core/client/util/LegitInv.java
+client/java/dev/feintclient/core/client/util/MoveFix.java
+client/java/dev/feintclient/core/client/util/OreSimulator.java
+client/java/dev/feintclient/core/client/util/PathFollower.java
+client/java/dev/feintclient/core/client/util/ProjectileSim.java
+client/java/dev/feintclient/core/client/util/RotationGcd.java
+client/java/dev/feintclient/core/client/util/SilentRotationState.java
+client/java/dev/feintclient/core/client/util/SilentShot.java
+client/java/dev/feintclient/core/client/util/Steering.java
+client/java/dev/feintclient/core/client/util/UseSlowdown.java
+client/java/dev/feintclient/core/client/util/VehiclePhase.java
+main/java/dev/feintclient/core/util/DonutRegions.java
+main/java/dev/feintclient/core/util/SusZones.java

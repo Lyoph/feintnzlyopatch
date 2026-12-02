@@ -1,0 +1,3 @@
+client/java/dev/feintclient/core/client/mixin/StreamproofTerrainMixin.java
+client/java/dev/feintclient/core/client/mixin/ItemInHandAnimationMixin.java
+client/java/dev/feintclient/core/client/mixin/ItemInHandChamsMixin.java

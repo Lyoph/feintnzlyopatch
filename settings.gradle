@@ -1,0 +1,26 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+plugins {
+	// Downloads the JDKs the build asks for (21 for 1.21.11, 25 for 26.x) when they are not installed.
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'feint-client'
+// The root project only holds the plugin versions (root.gradle). Each Minecraft version is a subproject in
+// versions/<version>/ that runs the shared build.gradle on the shared src/.
+rootProject.buildFileName = 'root.gradle'
+
+['1.21.11', '26.2', '26.3'].each { v ->
+	include v
+	project(":$v").projectDir = file("versions/$v")
+	project(":$v").buildFileName = '../../build.gradle'
+}

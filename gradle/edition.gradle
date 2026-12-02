@@ -1,0 +1,103 @@
+// The Legit edition: Feint with every cheat left out at build time (see src/main/java/dev/feintclient/core/Edition.java).
+// Applied by build.gradle for every version. With -Pedition=legit:
+//   - every path in gradle/legit-removed.txt (relative to src/) is left out of the compiled source,
+//   - lines from "// <cheats>" to "// </cheats>" (both marker lines included) are cut from every .java file,
+//   - Edition.LEGIT is set to true,
+//   - mixin configs drop the mixins whose source was left out,
+//   - the jar is staged into the launcher as feint-client-legit-<version>.jar, and the build and dev runs use their own
+//     folders (build-legit/, run-legit/) so the two editions never share outputs or test configs.
+// Without the property nothing changes: the full client builds exactly as before.
+
+def legitDir = buildscript.sourceFile.parentFile
+def legit = project.findProperty('edition') == 'legit'
+if (project.hasProperty('edition') && !legit) {
+	throw new GradleException("Unknown edition '${project.findProperty('edition')}'. Use -Pedition=legit, or leave it out for the full client.")
+}
+
+def removedList = []
+new File(legitDir, 'legit-removed.txt').readLines('UTF-8').each { line ->
+	def l = line.replace('﻿', '').trim()
+	if (l && !l.startsWith('#')) removedList << l
+}
+
+ext.legitEdition = legit
+ext.legitRemoved = removedList
+ext.editionJarName = { String mc -> legit ? "feint-client-legit-${mc}.jar" : "feint-client-${mc}.jar" }
+
+// Cuts the cheat blocks from .java files and flips Edition.LEGIT. Each file gets its own state; a marker left open or
+// closed twice stops the build, so a typo can never silently ship (or drop) code.
+ext.applyLegitFilter = { spec ->
+	if (!legit) return
+	spec.eachFile { details ->
+		if (!details.name.endsWith('.java')) return
+		def path = details.relativePath.pathString
+		def state = [inside: false, line: 0]
+		boolean edition = path.endsWith('dev/feintclient/core/Edition.java')
+		details.filter { String line ->
+			state.line++
+			def t = line.trim()
+			if (t == '// <cheats>') {
+				if (state.inside) throw new GradleException("${path}:${state.line}: '// <cheats>' inside another cheats block")
+				state.inside = true
+				return null
+			}
+			if (t == '// </cheats>') {
+				if (!state.inside) throw new GradleException("${path}:${state.line}: '// </cheats>' without an opening '// <cheats>'")
+				state.inside = false
+				return null
+			}
+			if (state.inside) return null
+			if (edition && t == 'public static final boolean LEGIT = false;') {
+				return line.replace('LEGIT = false;', 'LEGIT = true;')
+			}
+			return line
+		}
+	}
+}
+
+// Checks every shared .java file has balanced markers (the filter can only see an unclosed block when the file ends).
+ext.checkLegitMarkers = { File tree ->
+	tree.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+		if (!f.name.endsWith('.java')) return
+		boolean inside = false
+		int n = 0, opened = 0
+		f.eachLine('UTF-8') { line ->
+			n++
+			def t = line.trim()
+			if (t == '// <cheats>') { inside = true; opened = n }
+			else if (t == '// </cheats>') inside = false
+		}
+		if (inside) throw new GradleException("${f}:${opened}: '// <cheats>' is never closed")
+	}
+}
+
+// After the copy: the compiled Edition must say LEGIT, and no mixin config may list a mixin that was left out.
+ext.finishLegitTree = { File out ->
+	if (!legit) return
+	def edition = new File(out, 'main/java/dev/feintclient/core/Edition.java')
+	if (!edition.isFile() || !edition.getText('UTF-8').contains('public static final boolean LEGIT = true;')) {
+		throw new GradleException("Legit build: Edition.LEGIT was not switched on in ${edition}")
+	}
+	def javaTree = new File(out, 'client/java')
+	out.eachFileRecurse(groovy.io.FileType.FILES) { json ->
+		if (!json.name.endsWith('.mixins.json')) return
+		def data = new groovy.json.JsonSlurper().parse(json)
+		def pkgDir = new File(javaTree, (data['package'] as String).replace('.', '/'))
+		boolean changed = false
+		['mixins', 'client', 'server'].each { key ->
+			if (data[key] instanceof List) {
+				def kept = data[key].findAll { new File(pkgDir, (it as String).replace('.', '/') + '.java').isFile() }
+				if (kept.size() != data[key].size()) {
+					data[key] = kept
+					changed = true
+				}
+			}
+		}
+		if (changed) json.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data)), 'UTF-8')
+	}
+}
+
+if (legit) {
+	layout.buildDirectory = file('build-legit')
+	logger.lifecycle("[feint] building the Legit edition (${removedList.size()} cheat paths left out)")
+}
