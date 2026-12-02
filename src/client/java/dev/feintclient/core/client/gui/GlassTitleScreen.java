@@ -1280,11 +1280,16 @@ public final class GlassTitleScreen extends TitleScreen {
 			YinYangScene.get().drag(event.x(), event.y());
 			return true;
 		}
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && LogoScene.get().dragging()) {
+			LogoScene.get().drag(event.x(), event.y());
+			return true;
+		}
 		return super.mouseDragged(event, dx, dy);
 	}
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && YinYangScene.get().release()) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+				&& (YinYangScene.get().release() | LogoScene.get().release())) {
 			return true;
 		}
 		return super.mouseReleased(event);
@@ -1340,17 +1345,28 @@ public final class GlassTitleScreen extends TitleScreen {
 			case "select" -> selected = 0;
 			case "drag" -> {
 				String[] v = action.substring(action.indexOf(':') + 1).split(",");
-				YinYangScene scene = YinYangScene.get();
 				double fx = Double.parseDouble(v[0]) * width;
 				double fy = Double.parseDouble(v[1]) * height;
 				double tx = Double.parseDouble(v[2]) * width;
 				double ty = Double.parseDouble(v[3]) * height;
-				System.out.println("FEINT_TITLE yinyang grab " + scene.press(fx, fy));
-				for (int i = 1; i <= 8; i++) {
-					scene.drag(fx + (tx - fx) * i / 8, fy + (ty - fy) * i / 8);
+				if (MenuModule.yinYang()) {
+					YinYangScene scene = YinYangScene.get();
+					System.out.println("FEINT_TITLE yinyang grab " + scene.press(fx, fy));
+					for (int i = 1; i <= 8; i++) {
+						scene.drag(fx + (tx - fx) * i / 8, fy + (ty - fy) * i / 8);
+					}
+				} else {
+					LogoScene scene = LogoScene.get();
+					System.out.println("FEINT_TITLE logo grab " + scene.press(fx, fy));
+					for (int i = 1; i <= 8; i++) {
+						scene.drag(fx + (tx - fx) * i / 8, fy + (ty - fy) * i / 8);
+					}
 				}
 			}
-			case "drop" -> YinYangScene.get().release();
+			case "drop" -> {
+				YinYangScene.get().release();
+				LogoScene.get().release();
+			}
 			case "click" -> {
 				String[] uv = action.substring(action.indexOf(':') + 1).split(",");
 				showcaseClick(Double.parseDouble(uv[0]) * width, Double.parseDouble(uv[1]) * height);

@@ -6,7 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The "Feint logo" title background: the turning 3D Feint mark, large, on black with two orbiting rings of dots. It
- * floats gently in place; hovering it brightens its glow and speeds it up, and clicking it gives it a quick extra spin.
+ * floats gently in place; hovering it brightens its glow and speeds it up, clicking it gives it a quick extra spin, and
+ * dragging across it turns it by hand (let go while moving to send it spinning).
  * All positions are in GUI pixels. One instance is shared, so every menu screen shows the logo turning at the same angle.
  */
 public final class LogoScene {
@@ -20,6 +21,12 @@ public final class LogoScene {
 	private float radius = 60;
 	private float hover;
 	private float boost;
+	private boolean dragging;
+	private boolean dragged;
+	private float lastDragX;
+	private long lastDragNanos;
+	/** How fast a drag is turning the logo, in Logo3D seconds per second; let go and the logo keeps that speed, easing back. */
+	private float dragSpeed;
 	private float pointerX = -10_000;
 	private float pointerY = -10_000;
 	private long lastNanos;
@@ -43,13 +50,53 @@ public final class LogoScene {
 		return !Float.isNaN(x) && Math.hypot(mx - x, my - y) <= radius;
 	}
 
-	/** A click on the logo spins it faster for a moment. */
+	/** Grabs the logo if the press is on it. A click (no drag) spins it faster for a moment; a drag turns it by hand. */
 	public boolean press(double mx, double my) {
 		if (!contains(mx, my)) {
 			return false;
 		}
-		boost = Math.min(boost + 4.5f, 9);
+		dragging = true;
+		dragged = false;
+		lastDragX = (float) mx;
+		lastDragNanos = System.nanoTime();
+		dragSpeed = 0;
 		return true;
+	}
+
+	/** Turns the logo with the mouse: dragging across its width turns it about half way round. */
+	public void drag(double mx, double my) {
+		if (!dragging) {
+			return;
+		}
+		long now = System.nanoTime();
+		float dt = Math.max(1e-3f, (now - lastDragNanos) / 1e9f);
+		float dx = (float) mx - lastDragX;
+		if (Math.abs(dx) > 0.5f) {
+			dragged = true;
+		}
+		float step = dx / Math.max(1, radius) * 1.5f;
+		turn += step;
+		dragSpeed += (step / dt - dragSpeed) * Math.min(1, dt * 18);
+		lastDragX = (float) mx;
+		lastDragNanos = now;
+	}
+
+	/** Lets go: a click spins it up, a throw keeps the speed it was turned at. Returns whether the logo was held. */
+	public boolean release() {
+		if (!dragging) {
+			return false;
+		}
+		dragging = false;
+		if (!dragged) {
+			boost = Math.min(boost + 4.5f, 9);
+		} else if ((System.nanoTime() - lastDragNanos) / 1e9f < 0.08f) {
+			boost = Math.max(-12, Math.min(12, dragSpeed - 1));
+		}
+		return true;
+	}
+
+	public boolean dragging() {
+		return dragging;
 	}
 
 	/**
@@ -64,9 +111,11 @@ public final class LogoScene {
 		radius = Math.max(28, Math.min(w, h) * 0.24f);
 		x = homeX;
 		y = homeY + (float) Math.sin(time * 0.9) * radius * 0.035f;
-		hover += ((contains(pointerX, pointerY) ? 1 : 0) - hover) * Math.min(1, dt * 8);
+		hover += ((dragging || contains(pointerX, pointerY) ? 1 : 0) - hover) * Math.min(1, dt * 8);
 		boost *= (float) Math.exp(-1.6 * dt);
-		turn += dt * (1 + hover * 0.6f + boost);
+		if (!dragging) {
+			turn += dt * (1 + hover * 0.6f + boost);
+		}
 
 		background(g, w, h);
 		glow(g);
