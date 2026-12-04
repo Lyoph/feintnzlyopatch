@@ -38,6 +38,10 @@ final class DevShots {
 			library(mc);
 			return;
 		}
+		if (only.equals("worlds")) {
+			worlds(mc);
+			return;
+		}
 		switch (tick) {
 			case 120 -> grab(mc, "title");
 			case 124 -> {
@@ -73,6 +77,27 @@ final class DevShots {
 			case 740 -> mc.stop();
 			default -> {
 			}
+		}
+	}
+
+	/** -Dfeint.shots.only=worlds: the title screen with each world background, then the menu style list open. */
+	private void worlds(Minecraft mc) {
+		String[] styles = {"Overworld", "Nether", "The End"};
+		for (int i = 0; i < styles.length; i++) {
+			int at = 60 + i * 140;
+			if (tick == at) {
+				dev.feintclient.core.client.modules.client.MenuModule.setTheme(styles[i]);
+			} else if (tick == at + 100) {
+				grab(mc, "world-" + styles[i].toLowerCase().replace(' ', '-'));
+			}
+		}
+		int after = 60 + styles.length * 140;
+		if (tick == after && mc.screen instanceof dev.feintclient.core.client.gui.GlassTitleScreen title) {
+			title.showcase("styles");
+		} else if (tick == after + 20) {
+			grab(mc, "world-styles-open");
+		} else if (tick == after + 30) {
+			mc.stop();
 		}
 	}
 

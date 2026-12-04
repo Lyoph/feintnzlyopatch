@@ -202,7 +202,11 @@ public final class GlassTitleScreen extends TitleScreen {
 		float songIn = ease(songShow);
 		if (songIn < 0.999f) {
 			float sideRight = (SIDE_X + SIDE_W) * s;
-			if (MenuModule.yinYang()) {
+			dev.feintclient.core.client.render.title.WorldScene.World world = MenuModule.world();
+			if (world != null) {
+				dev.feintclient.core.client.render.title.WorldScene.request(world, open * 0.35f, mx / (float) Math.max(1, width) * 2 - 1,
+						my / (float) Math.max(1, height) * 2 - 1);
+			} else if (MenuModule.yinYang()) {
 				YinYangScene.get().pointer(mx, my);
 				YinYangScene.get().draw(g, width, height, (sideRight + width) / 2f, height / 2f, open * 0.35f);
 			} else {
@@ -245,6 +249,57 @@ public final class GlassTitleScreen extends TitleScreen {
 		float x = dw - 12 - size;
 		cornerButton(ui, g, x, y, size, Icons.Icon.LIGHTBULB, "corner:suggest", "Suggestions", true,
 				() -> FeintCoreClient.openPopup(this, "suggestion"));
+		float styleX = x - size - 6;
+		cornerButton(ui, g, styleX, y, size, Icons.Icon.MENU_STYLE, "corner:style", stylesOpen ? "" : "Menu style", false,
+				() -> stylesOpen = !stylesOpen);
+		drawStyles(ui, g, styleX + size, y + size + 6, appear);
+	}
+
+	// ---- the menu style list, under the style button: the title screen's background, switched in place ----
+	private boolean stylesOpen;
+	private float stylesShow;
+
+	private void drawStyles(Ui ui, GuiGraphics g, float right, float top, float appear) {
+		stylesShow = approach(stylesShow, stylesOpen ? 1 : 0, 16);
+		if (stylesShow < 0.01f) {
+			return;
+		}
+		List<String> styles = MenuModule.TITLE_STYLES;
+		String current = MenuModule.theme();
+		float rowH = 17;
+		float gap = 2;
+		float pad = 4;
+		float w = 92;
+		float h = pad * 2 + styles.size() * rowH + (styles.size() - 1) * gap;
+		float x = right - w;
+		float y = top + (1 - stylesShow) * -6;
+		float a = stylesShow * appear;
+		ui.alpha(a);
+		ui.shadow(x - 10, y - 6, w + 20, h + 22, 12, 20, 0x40000000);
+		ui.glass(x, y, w, h, 9);
+		ui.fill(x, y, w, h, 9, 0x59000000);
+		ui.ring(x, y, w, h, 9, 1, 0x26FFFFFF);
+		for (int i = 0; i < styles.size(); i++) {
+			String style = styles.get(i);
+			float ry = y + pad + i * (rowH + gap);
+			boolean over = stylesOpen && mouseX >= x && mouseX <= x + w && mouseY >= ry && mouseY <= ry + rowH;
+			boolean on = style.equals(current);
+			float hov = glow("style:" + style, over);
+			if (on) {
+				ui.fill(x + 3, ry, w - 6, rowH, rowH / 2, fade(0x2EFFFFFF, a));
+				ui.fill(x + 7, ry + rowH / 2 - 4, 2, 8, 1, fade(0xFF000000 | (accent() & 0xFFFFFF), a));
+			} else if (hov > 0.02f) {
+				ui.fill(x + 3, ry, w - 6, rowH, rowH / 2, fade(0x1AFFFFFF, hov * a));
+			}
+			label(style, x + 14, ry + rowH / 2, 9, fade(on ? 0xFFFFFFFF : mix(0xB3FFFFFF, 0xFFFFFFFF, hov), a), Fonts.MEDIUM);
+			if (stylesOpen) {
+				hits.add(new Hit(x, ry, x + w, ry + rowH, () -> {
+					MenuModule.setTheme(style);
+					stylesOpen = false;
+				}));
+			}
+		}
+		ui.alpha(1);
 	}
 	private void cornerButton(Ui ui, GuiGraphics g, float x, float y, float size, Icons.Icon icon, String key, String tip,
 			boolean gold, Runnable action) {
@@ -1263,11 +1318,15 @@ public final class GlassTitleScreen extends TitleScreen {
 				return true;
 			}
 		}
+		if (stylesOpen) {
+			stylesOpen = false;
+			return true;
+		}
 		if (panel != Panel.NONE && x > SIDE_X + SIDE_W) {
 			closePanel();
 			return true;
 		}
-		if (songShow < 0.5f && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+		if (songShow < 0.5f && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && MenuModule.world() == null
 				&& (MenuModule.yinYang() ? YinYangScene.get().press(event.x(), event.y())
 						: LogoScene.get().press(event.x(), event.y()))) {
 			return true;
@@ -1341,6 +1400,7 @@ public final class GlassTitleScreen extends TitleScreen {
 				toggle(Panel.SERVERS);
 			}
 			case "worlds" -> toggle(Panel.WORLDS);
+			case "styles" -> stylesOpen = true;
 			case "close" -> closePanel();
 			case "select" -> selected = 0;
 			case "drag" -> {

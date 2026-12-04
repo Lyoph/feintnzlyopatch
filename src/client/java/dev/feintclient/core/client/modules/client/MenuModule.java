@@ -28,10 +28,14 @@ public final class MenuModule extends Module {
 		super("Menu", Category.CLIENT, "Appearance and behaviour of menus and screens: menu theme, click GUI size, restyled Minecraft "
 				+ "buttons and tooltips, and screen transitions.", true);
 		group("Theme");
-		theme = add(new ModeSetting("Menu theme", List.of("Default", "Feint logo", "Yin yang"), "Feint logo")
+		theme = add(new ModeSetting("Menu theme", List.of("Default", "Feint logo", "Yin yang", "Overworld", "Nether", "The End"),
+				"Feint logo")
 				.describe("Default keeps Minecraft's title screen. Feint logo uses Feint's title screen with the turning Feint logo "
-						+ "(click it to spin it). Yin yang uses it with a yin-yang you can drag around and throw. Screens opened from "
-						+ "the title screen use the same background, dimmed."));
+						+ "(click it to spin it). Yin yang uses it with a yin-yang you can drag around and throw. Overworld, Nether "
+						+ "and The End are the feint.nz website's backgrounds: a night walk over blocky hills under an aurora, a "
+						+ "crimson and warped forest along a lava river, and the main End island with its crystals and the ender "
+						+ "dragon. Change it from the title screen with the style button in the top right. Screens opened from the "
+						+ "title screen use the same background, dimmed."));
 		sceneQuality = add(new ModeSetting("Scene quality", List.of("High", "Low"), "High")
 				.describe("High renders the title background at full detail. Low is lighter for older graphics cards.")
 				.visibleWhen(() -> false));
@@ -142,6 +146,23 @@ public final class MenuModule extends Module {
 	public static boolean yinYang() {
 		MenuModule m = get();
 		return m != null && m.theme.is("Yin yang");
+	}
+
+	/** The styles the title screen's style button offers (every theme but Default). */
+	public static final List<String> TITLE_STYLES = List.of("Feint logo", "Yin yang", "Overworld", "Nether", "The End");
+
+	/** The website world shown behind the title screen, or null for the logo and yin-yang themes. */
+	public static dev.feintclient.core.client.render.title.WorldScene.World world() {
+		MenuModule m = get();
+		return m == null ? null : dev.feintclient.core.client.render.title.WorldScene.World.byLabel(m.theme.get());
+	}
+
+	/** Switches the menu theme (from the title screen's style button). */
+	public static void setTheme(String style) {
+		MenuModule m = get();
+		if (m != null) {
+			m.theme.trySet(style);
+		}
 	}
 
 	public static boolean feintTitle() {

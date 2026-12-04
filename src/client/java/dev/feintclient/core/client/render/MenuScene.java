@@ -86,7 +86,11 @@ public final class MenuScene {
 				return;
 			}
 		}
-		if ("Yin yang".equals(theme)) {
+		var world = dev.feintclient.core.client.render.title.WorldScene.World.byLabel(theme);
+		if (world != null) {
+			dev.feintclient.core.client.render.title.WorldScene.request(world, 0.45f, lastMouseX / Math.max(1, w) * 2 - 1,
+					lastMouseY / Math.max(1, h) * 2 - 1);
+		} else if ("Yin yang".equals(theme)) {
 			dev.feintclient.core.client.render.title.YinYangScene.get().draw(g, w, h, w * 0.5f, h * 0.5f, 0.45f);
 		} else {
 			dev.feintclient.core.client.render.title.LogoScene.get().draw(g, w, h, w * 0.5f, h * 0.5f, 0.45f);

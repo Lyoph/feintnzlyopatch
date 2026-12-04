@@ -13,6 +13,7 @@ public abstract class GuiRendererMixin {
 	private void feintcore$renderGlassLayer(CallbackInfo ci) {
 		if (!dev.feintclient.core.client.render.streamproof.StreamproofRenderer.cleanPass()) {
 			dev.feintclient.core.client.render.ScreenFilter.beforeGui();
+			dev.feintclient.core.client.render.title.WorldScene.render();
 			dev.feintclient.core.client.render.title.SongBackdrop.render();
 			FeintCoreClient.glass().render();
 		}
