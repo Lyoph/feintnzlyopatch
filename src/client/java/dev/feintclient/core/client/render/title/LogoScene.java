@@ -5,8 +5,8 @@ import dev.feintclient.core.client.render.Logo3D;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * The "Feint logo" title background: the turning 3D Feint mark, large, on black with two orbiting rings of dots. It
- * floats gently in place; hovering it brightens its glow and speeds it up, clicking it gives it a quick extra spin, and
+ * The "Feint logo" title background: the turning 3D Feint mark, large, in 3D space (see {@link SpaceScene}) with two
+ * orbiting rings of dots. It floats gently in place; hovering it brightens its glow and speeds it up, clicking it gives it a quick extra spin, and
  * dragging across it turns it by hand (let go while moving to send it spinning).
  * All positions are in GUI pixels. One instance is shared, so every menu screen shows the logo turning at the same angle.
  */
@@ -117,10 +117,16 @@ public final class LogoScene {
 			turn += dt * (1 + hover * 0.6f + boost);
 		}
 
+		float size = radius * 2 * GROW;
+		// the whole scene in 3D; the flat look below is only a fallback for when the GPU path cannot run
+		SpaceScene.Hero hero = new SpaceScene.Hero(SpaceScene.Kind.LOGO, x, y, size, Logo3D.turn(turn), hover,
+				Math.min(1, Math.abs(boost) / 4), 0, 0, 1);
+		if (SpaceScene.draw(g, w, h, hero, dim, pointerX, pointerY)) {
+			return;
+		}
 		background(g, w, h);
 		glow(g);
 		orbits(g, false);
-		float size = radius * 2 * GROW;
 		logo.draw(g, x - size / 2, y - size / 2, size, turn, 1);
 		orbits(g, true);
 		if (dim > 0) {

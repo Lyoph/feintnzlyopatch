@@ -42,6 +42,10 @@ final class DevShots {
 			worlds(mc);
 			return;
 		}
+		if (only.equals("logo")) {
+			logo(mc);
+			return;
+		}
 		switch (tick) {
 			case 120 -> grab(mc, "title");
 			case 124 -> {
@@ -79,6 +83,31 @@ final class DevShots {
 			}
 		}
 	}
+
+	/**
+	 * -Dfeint.shots.only=logo: the title screen with the "Feint logo" theme at a few angles as it turns, then the "Yin
+	 * yang" theme, then puts the theme back the way it was.
+	 */
+	private void logo(Minecraft mc) {
+		if (tick == 60) {
+			logoThemeBefore = dev.feintclient.core.client.modules.client.MenuModule.theme();
+			dev.feintclient.core.client.modules.client.MenuModule.setTheme("Feint logo");
+		} else if (tick == 160 || tick == 178 || tick == 196 || tick == 214) {
+			grab(mc, "logo-" + (tick - 160) / 18);
+		} else if (tick == 230) {
+			dev.feintclient.core.client.modules.client.MenuModule.setTheme("Yin yang");
+		} else if (tick == 330 || tick == 345) {
+			grab(mc, "yinyang-" + (tick - 330) / 15);
+		} else if (tick == 360) {
+			if (logoThemeBefore != null) {
+				dev.feintclient.core.client.modules.client.MenuModule.setTheme(logoThemeBefore);
+			}
+		} else if (tick == 370) {
+			mc.stop();
+		}
+	}
+
+	private String logoThemeBefore;
 
 	/** -Dfeint.shots.only=worlds: the title screen with each world background, then the menu style list open. */
 	private void worlds(Minecraft mc) {

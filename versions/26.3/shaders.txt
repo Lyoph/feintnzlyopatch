@@ -26,3 +26,5 @@ pair feintcore:core/song_backdrop minecraft:core/screenquad
 pair feintcore:core/droplet_blur minecraft:core/screenquad
 pair feintcore:core/droplet_composite minecraft:core/screenquad
 pair feintcore:core/world_sky minecraft:core/screenquad
+pair feintcore:core/logo3d minecraft:core/screenquad
+pair feintcore:core/space_scene minecraft:core/screenquad

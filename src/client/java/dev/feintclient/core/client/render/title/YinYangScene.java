@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
- * The title background: a large yin-yang over a starfield. It drifts on its own and bounces off the screen edges. Grab
- * it with the mouse to move it; let go while moving to throw it. A throw slows back down to the drifting speed, and the
+ * The title background: a large yin-yang coin in 3D space (see {@link SpaceScene}). It drifts on its own and bounces
+ * off the screen edges. Grab it with the mouse to move it; let go while moving to throw it. A throw slows back down to the drifting speed, and the
  * disc spins as it rolls. All positions are in GUI pixels. One instance is shared, so every menu screen shows the disc
  * where it is.
  */
@@ -30,6 +30,9 @@ public final class YinYangScene {
 	private float headX = 0.8f;
 	private float headY = 0.6f;
 	private float angle;
+	/** How far the coin leans toward its motion (radians, about x and y). */
+	private float tiltX;
+	private float tiltY;
 	private float spin = BASE_SPIN;
 	private float radius = 60;
 	private float hover;
@@ -143,10 +146,23 @@ public final class YinYangScene {
 			y = homeY;
 		}
 		step(dt, w, h);
-		background(g, w, h);
 		boolean over = dragging || contains(pointerX, pointerY);
 		hover += ((over ? 1 : 0) - hover) * Math.min(1, dt * 10);
 		grab += ((dragging ? 1 : 0) - grab) * Math.min(1, dt * 12);
+		// the whole scene in 3D, the disc a glossy coin that leans into its motion; the flat look below is only a
+		// fallback for when the GPU path cannot run
+		float mvx = dragging ? dragVx : vx;
+		float mvy = dragging ? dragVy : vy;
+		float leanTo = Math.min(1, dt * 5);
+		tiltY += (clamp(mvx / 1800, -0.55f, 0.55f) + (float) Math.sin(time * 0.5) * 0.14f - tiltY) * leanTo;
+		tiltX += (clamp(-mvy / 1800, -0.55f, 0.55f) + (float) Math.cos(time * 0.4) * 0.11f - tiltX) * leanTo;
+		org.joml.Matrix4f rotation = new org.joml.Matrix4f().rotateX(tiltX).rotateY(tiltY).rotateZ(angle).transpose();
+		float r3 = radius * (1 + grab * 0.04f);
+		SpaceScene.Hero hero = new SpaceScene.Hero(SpaceScene.Kind.YIN_YANG, x, y, r3 * 2, rotation, hover, 0, mvx, mvy, 1);
+		if (SpaceScene.draw(g, w, h, hero, dim, pointerX, pointerY)) {
+			return;
+		}
+		background(g, w, h);
 		glow(g);
 		trail(g, dt);
 		float r = radius * (1 + grab * 0.04f);
