@@ -40,6 +40,11 @@ public class KillAura extends SchemaModule {
    private long reactUntilMs = -1L;
    private float yawVel = 0.0F;
    private float pitchVel = 0.0F;
+   /** How fast the wanted aim angle itself is turning (deg/s), smoothed; fed forward so the aim keeps up with it. */
+   private double yawRate = 0.0;
+   private double pitchRate = 0.0;
+   private float lastTargetYaw = Float.NaN;
+   private float lastTargetPitch = Float.NaN;
    private double speedMul = 1.0;
    private double speedMulGoal = 1.0;
    private long nextSpeedAtMs = 0L;
@@ -136,6 +141,10 @@ public class KillAura extends SchemaModule {
                   this.yawVel = 0.0F;
                   this.pitchVel = 0.0F;
                }
+
+               this.yawRate = 0.0;
+               this.pitchRate = 0.0;
+               this.lastTargetYaw = Float.NaN;
             }
 
             if (human && now < this.reactUntilMs) {
@@ -145,7 +154,10 @@ public class KillAura extends SchemaModule {
             } else {
                Vec3 eyes = mc.player.getEyePosition();
                Vec3 aimPos = human ? this.humanPoint(t, eyes, aimMode, now, dt, tSec) : this.aimPoint(t, eyes);
-               Vec3 delta = aimPos.subtract(eyes);
+               // The rotation goes to the server with the next movement packet, after both of you have moved another
+               // tick; aim there. Matters most with Speed, where you cover a lot of ground every tick.
+               Vec3 rel = leadOffset(mc, t);
+               Vec3 delta = aimPos.add(rel).subtract(eyes);
                if (!(delta.lengthSqr() < 1.0E-6)) {
                   double hDist = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                   float currentYaw;
@@ -164,6 +176,21 @@ public class KillAura extends SchemaModule {
                   float negMaxPitch = maxPitch * -1.0F;
                   targetPitch = Math.max(negMaxPitch, Math.min(maxPitch, targetPitch));
                   if (Float.isFinite(targetPitch)) {
+                     if (dt > 1.0E-4 && Float.isFinite(this.lastTargetYaw)) {
+                        double ry = wrapDegrees(targetYaw - this.lastTargetYaw) / dt;
+                        double rp = (targetPitch - this.lastTargetPitch) / dt;
+                        // ignore jumps (a new aim point, teleports); smooth the rest so jitter does not get fed forward
+                        if (Math.abs(ry) > 2000.0 || Math.abs(rp) > 2000.0) {
+                           ry = this.yawRate;
+                           rp = this.pitchRate;
+                        }
+                        double k = Math.min(1.0, dt * 20.0);
+                        this.yawRate += (ry - this.yawRate) * k;
+                        this.pitchRate += (rp - this.pitchRate) * k;
+                     }
+
+                     this.lastTargetYaw = targetYaw;
+                     this.lastTargetPitch = targetPitch;
 
                      int hSpeed = this.getSetting("Horizontal Speed", 15);
                      int vSpeed = this.getSetting("Vertical Speed", 15);
@@ -205,20 +232,28 @@ public class KillAura extends SchemaModule {
                         double yv = this.yawVel;
                         double pv = this.pitchVel;
                         double negMaxTurn = maxTurn * -1.0;
+                        // the error is measured against an angle that keeps moving at yawRate: damp the velocity
+                        // toward that rate, not toward zero, so a steadily turning target is tracked with no lag
+                        double fy = this.yawRate;
+                        double fp = this.pitchRate;
+                        double movedY = 0.0;
+                        double movedP = 0.0;
 
                         for (int i = 0; i < steps; i++) {
                            if (aimH) {
-                              double var72 = yv + (omegaH * omegaH * yd - 2.0 * zeta * omegaH * yv) * h;
+                              double var72 = yv + (omegaH * omegaH * yd + 2.0 * zeta * omegaH * (fy - yv)) * h;
                               yv = Math.max(negMaxTurn, Math.min(maxTurn, var72));
-                              yd -= yv * h;
+                              yd += (fy - yv) * h;
+                              movedY += yv * h;
                            } else {
                               yv = 0.0;
                            }
 
                            if (aimV) {
-                              double var73 = pv + (omegaV * omegaV * pd - 2.0 * zeta * omegaV * pv) * h;
+                              double var73 = pv + (omegaV * omegaV * pd + 2.0 * zeta * omegaV * (fp - pv)) * h;
                               pv = Math.max(negMaxTurn, Math.min(maxTurn, var73));
-                              pd -= pv * h;
+                              pd += (fp - pv) * h;
+                              movedP += pv * h;
                            } else {
                               pv = 0.0;
                            }
@@ -226,13 +261,15 @@ public class KillAura extends SchemaModule {
 
                         this.yawVel = (float)yv;
                         this.pitchVel = (float)pv;
-                        newYaw = aimH ? (float)(currentYaw + (yawDiff - yd)) : currentYaw;
-                        newPitch = aimV ? (float)(targetPitch - pd) : currentPitch;
+                        newYaw = aimH ? (float)(currentYaw + movedY) : currentYaw;
+                        newPitch = aimV ? (float)(currentPitch + movedP) : currentPitch;
                      } else {
                         float yawDiff = wrapDegrees(targetYaw - currentYaw);
                         float pitchDiff = wrapDegrees(targetPitch - currentPitch);
-                        float yawStep = clampAbs(yawDiff * (hSpeed / 20.0F) * ((float)deltaMs / 50.0F), Math.abs(yawDiff));
-                        float pitchStep = clampAbs(pitchDiff * (vSpeed / 20.0F) * ((float)deltaMs / 50.0F), Math.abs(pitchDiff));
+                        float yawStep = clampAbs(yawDiff * (hSpeed / 20.0F) * ((float)deltaMs / 50.0F), Math.abs(yawDiff))
+                           + (float)(this.yawRate * dt);
+                        float pitchStep = clampAbs(pitchDiff * (vSpeed / 20.0F) * ((float)deltaMs / 50.0F), Math.abs(pitchDiff))
+                           + (float)(this.pitchRate * dt);
                         newYaw = aimH ? currentYaw + yawStep : currentYaw;
                         newPitch = aimV ? currentPitch + pitchStep : currentPitch;
                      }
@@ -386,6 +423,9 @@ public class KillAura extends SchemaModule {
          LivingEntity t = this.target;
          if (t == null || !t.isAlive() || t.isRemoved()) {
             this.resetWait();
+         } else if (AutoMace.isEngaged()) {
+            // Auto Mace is about to slam: a sword swing now would reset the attack charge and waste the fall
+            this.resetWait();
          } else if (this.getSetting("Check Shielding", true) && t.isBlocking()) {
             this.resetWait();
          } else {
@@ -431,6 +471,11 @@ public class KillAura extends SchemaModule {
          Vec3 dir = AimAssist.getRotationVector(AimAssist.getSilentServerPitch(), AimAssist.getSilentServerYaw());
          Vec3 end = eyes.add(dir.scale(attackRange + 1.0));
          Optional<Vec3> clip = box.clip(eyes, end);
+         if (clip.isEmpty()) {
+            // the aim leads by a tick of movement, so it may be on where the target is going
+            clip = box.move(leadOffset(mc, t)).inflate(0.1).clip(eyes, end).flatMap(p -> Optional.of(closestPoint(box, p)));
+         }
+
          if (clip.isEmpty()) {
             return false;
          }
@@ -539,6 +584,15 @@ public class KillAura extends SchemaModule {
          Math.max(box.minY + my, Math.min(eyes.y, box.maxY - my)),
          Math.max(box.minZ + mz, Math.min(eyes.z, box.maxZ - mz))
       );
+   }
+
+   /** One tick of the target's movement relative to yours, from how far each moved last tick. */
+   private static Vec3 leadOffset(Minecraft mc, LivingEntity t) {
+      double rx = (t.getX() - t.xo) - (mc.player.getX() - mc.player.xo);
+      double ry = (t.getY() - t.yo) - (mc.player.getY() - mc.player.yo);
+      double rz = (t.getZ() - t.zo) - (mc.player.getZ() - mc.player.zo);
+      // a teleport or respawn is not movement to lead
+      return rx * rx + ry * ry + rz * rz > 16.0 ? Vec3.ZERO : new Vec3(rx, ry, rz);
    }
 
    private static Vec3 closestPoint(AABB box, Vec3 p) {

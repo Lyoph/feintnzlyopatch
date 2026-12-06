@@ -49,9 +49,17 @@ public class AutoMace extends SchemaModule {
    private float aimPitch;
    private LivingEntity target = null;
    private String lastDbg = "";
+   /** Mace swing speed: 0.6 swings a second, so a full charge takes 20 / 0.6 ticks. */
+   private static final double MACE_CHARGE_TICKS = 20.0 / 0.6;
+   private static volatile AutoMace INSTANCE;
+   private volatile boolean engaged = false;
+   private int ticksSinceReset = 0;
+   private float lastScale = 0.0F;
+   private ItemStack lastHeld = ItemStack.EMPTY;
 
    public AutoMace() {
       super("Auto Mace", "Combat");
+      INSTANCE = this;
       FrameEvents.register(this::onFrame);
    }
 
@@ -67,7 +75,17 @@ public class AutoMace extends SchemaModule {
       this.reset();
    }
 
+   /**
+    * True while Auto Mace has a target and this fall can still turn into a slam. Kill Aura holds its own swings then:
+    * a sword hit would reset the attack charge and use up the fall.
+    */
+   public static boolean isEngaged() {
+      AutoMace i = INSTANCE;
+      return i != null && i.isEnabled() && i.engaged;
+   }
+
    private void reset() {
+      this.engaged = false;
       this.slamTarget = null;
       this.slamTick = -1;
       this.savedSlot = -1;
@@ -92,12 +110,15 @@ public class AutoMace extends SchemaModule {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player != null && mc.level != null && mc.gameMode != null) {
          long now = System.currentTimeMillis();
+         this.trackCharge(mc);
+         this.engaged = false;
          if (this.savedSlot != -1 && this.lastSetSlot != -1 && InventoryHelper.getSelected(mc.player.getInventory()) != this.lastSetSlot) {
             this.savedSlot = -1;
             this.swapBackAt = 0L;
          }
 
          if (this.slamTarget != null) {
+            this.engaged = true;
             this.finishStunSlam(mc);
          } else {
             if (this.swapBackAt > 0L && now >= this.swapBackAt) {
@@ -123,8 +144,10 @@ public class AutoMace extends SchemaModule {
                      this.stopAim();
                      this.target = null;
                      this.tickTriggerbot(mc, mace);
+                     this.engaged = mc.hitResult instanceof EntityHitResult && this.couldSmash(mc);
                   } else {
                      this.tickKillAura(mc, mace);
+                     this.engaged = this.target != null && this.couldSmash(mc);
                   }
                }
             }
@@ -178,7 +201,12 @@ public class AutoMace extends SchemaModule {
          double dist = distanceToBox(mc, t);
          boolean urgent = dist <= reach + 1.5 + closing * 3.0;
          float[] sent = this.aiming ? new float[]{this.aimYaw, this.aimPitch} : null;
-         float[] want = lookAt(mc.player.getEyePosition(), aimPoint(mc, t));
+         // aim where both will be when this rotation reaches the server (the next movement packet), so the hit
+         // checked next tick lines up even when falling fast onto a moving target
+         Vec3 self = mc.player.getDeltaMovement();
+         Vec3 eyes = mc.player.getEyePosition().add(self.x, Math.min(self.y, 0.0), self.z);
+         Vec3 lead = new Vec3(t.getX() - t.xo, t.getY() - t.yo, t.getZ() - t.zo);
+         float[] want = lookAt(eyes, aimPoint(eyes, t.getBoundingBox().move(lead)));
          this.stepAim(mc, want[0], want[1], urgent);
          if (sent == null) {
             this.dbg("started aiming, swing next tick");
@@ -210,10 +238,47 @@ public class AutoMace extends SchemaModule {
       }
 
       float cd = this.getSetting("Cooldown Threshold", 0.9F);
-      return mc.player.getAttackStrengthScale(0.0F) >= cd;
+      return this.maceCharge() >= cd;
+   }
+
+   /**
+    * Counts ticks since the attack charge last reset (a swing, or a different item in hand). The game's own charge is
+    * measured for the item in hand, usually a sword that charges far faster than the mace, so the mace's is worked
+    * out here instead.
+    */
+   private void trackCharge(Minecraft mc) {
+      ItemStack held = mc.player.getMainHandItem();
+      float scale = mc.player.getAttackStrengthScale(0.0F);
+      boolean swapped = !ItemStack.isSameItem(held, this.lastHeld);
+      if (swapped || scale + 0.05F < this.lastScale) {
+         this.ticksSinceReset = 0;
+      } else {
+         this.ticksSinceReset++;
+      }
+      this.lastHeld = held.copy();
+      this.lastScale = scale;
+   }
+
+   private float maceCharge() {
+      return (float) Mth.clamp((this.ticksSinceReset + 0.5) / MACE_CHARGE_TICKS, 0.0, 1.0);
+   }
+
+   /** Whether this fall is or can still become long enough to slam: what is fallen so far, the rise left, the drop below. */
+   private boolean couldSmash(Minecraft mc) {
+      if (!this.getSetting("Only Off Ground", true)) {
+         return true;
+      }
+      double required = Math.max(1.6, this.getSetting("Min Fall Distance", 1.5));
+      double vy = mc.player.getDeltaMovement().y;
+      double rise = vy > 0.0 ? vy * vy / 0.16 : 0.0;
+      Vec3 feet = mc.player.position();
+      BlockHitResult below = mc.level.clip(new ClipContext(feet, feet.add(0.0, -32.0, 0.0), Block.COLLIDER, Fluid.ANY, mc.player));
+      double drop = below.getType() == Type.MISS ? 32.0 : feet.y - below.getLocation().y;
+      return mc.player.fallDistance + rise + drop >= required;
    }
 
    private void hit(Minecraft mc, LivingEntity t, int mace) {
+      this.ticksSinceReset = 0;
       if (this.canStunSlam(mc, t)) {
          if (willStayAirborne(mc)) {
             int axe = findAxeSlot(mc);
@@ -333,9 +398,8 @@ public class AutoMace extends SchemaModule {
       return e != null && e.isAlive() && !e.isRemoved() && Targets.isTargetAllowed(e, mc.player);
    }
 
-   private static Vec3 aimPoint(Minecraft mc, LivingEntity t) {
-      Vec3 eyes = mc.player.getEyePosition();
-      AABB b = t.getBoundingBox().deflate(0.1);
+   private static Vec3 aimPoint(Vec3 eyes, AABB box) {
+      AABB b = box.deflate(0.1);
       return new Vec3(Mth.clamp(eyes.x, b.minX, b.maxX), Mth.clamp(eyes.y, b.minY, b.maxY), Mth.clamp(eyes.z, b.minZ, b.maxZ));
    }
 
