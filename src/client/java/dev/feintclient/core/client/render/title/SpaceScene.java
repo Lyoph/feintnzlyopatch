@@ -31,9 +31,11 @@ import java.nio.ByteOrder;
 import java.util.Optional;
 
 /**
- * The 3D space behind the "Feint logo" and "Yin yang" title themes, drawn whole on the GPU (shader
- * {@code core/space_scene}): a near-black void, layers of round stars drifting slowly toward the viewer, comets
- * shooting by far behind, and the centrepiece, either the turning Feint mark in its rings of dots or the yin-yang coin.
+ * The backdrop behind the "Feint logo" and "Yin yang" title themes, drawn whole on the GPU (shader
+ * {@code core/space_scene}). The logo theme: a near-black void, layers of round stars drifting slowly toward the
+ * viewer, comets shooting by far behind, and the turning Feint mark in its rings of dots. The yin-yang theme: drifting smoke
+ * like the launcher's, a stone yin-yang turning slowly in the middle, and two painted dragons coiled over it, their
+ * heads swaying slowly (or, if the dragons cannot be loaded, a stone coin on charcoal).
  * It is rendered at the window's full pixel size and drawn one texel to one pixel, so nothing is scaled up.
  * <p>
  * The scenes keep their own motion and input ({@link LogoScene}, {@link YinYangScene}) and hand this a {@link Hero}
@@ -68,6 +70,9 @@ public final class SpaceScene {
 	private static double time;
 	private static float leanX;
 	private static float leanY;
+	/** The yin-yang theme's two dragons on transparency, loaded the first time they are needed; null if they could not be. */
+	private static net.minecraft.client.renderer.texture.DynamicTexture painting;
+	private static boolean paintingTried;
 
 	private SpaceScene() {
 	}
@@ -119,8 +124,11 @@ public final class SpaceScene {
 		}
 		try {
 			ensure(pw, ph);
+			// loaded (uploaded) here, before the pass opens: no upload may happen while it is open
+			var art = painting();
 			Matrix4f rotation = hero == null ? new Matrix4f() : hero.rotation();
-			float mode = hero == null ? -1 : hero.kind() == Kind.LOGO ? 0 : 1;
+			// the yin-yang theme shows the dragons over a turning yin-yang, or the stone coin if they could not be loaded
+			float mode = hero == null ? -1 : hero.kind() == Kind.LOGO ? 0 : art != null ? 2 : 1;
 			CONFIG.clear();
 			Std140Builder b = Std140Builder.intoBuffer(CONFIG)
 					.putMat4f(rotation)
@@ -142,6 +150,8 @@ public final class SpaceScene {
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("SpaceConfig", config);
 				pass.bindTexture("SdfSampler", field, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+				pass.bindTexture("ArtSampler", art != null ? art.getTextureView() : field,
+						RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 				Gpu.drawFullscreen(pass);
 			}
 			return true;
@@ -157,7 +167,7 @@ public final class SpaceScene {
 					.withLocation(Identifier.fromNamespaceAndPath(FeintCore.MOD_ID, "pipeline/space_scene"))
 					.withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
 					.withFragmentShader(Identifier.fromNamespaceAndPath(FeintCore.MOD_ID, "core/space_scene"))
-					.withBindGroupLayout(BindGroupLayout.builder().withSampler("SdfSampler").build())
+					.withBindGroupLayout(BindGroupLayout.builder().withSampler("SdfSampler").withSampler("ArtSampler").build())
 					.withBindGroupLayout(BindGroupLayout.builder().withUniform("SpaceConfig", UniformType.UNIFORM_BUFFER).build())
 					.withColorTargetState(ColorTargetState.DEFAULT)
 					.withDepthStencilState(Optional.empty())
@@ -182,6 +192,23 @@ public final class SpaceScene {
 		target = Gpu.createTexture(() -> "Feint space backdrop",
 				GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.RGBA8_UNORM, pw, ph, 1, 1);
 		targetView = RenderSystem.getDevice().createTextureView(target);
+	}
+
+	private static net.minecraft.client.renderer.texture.DynamicTexture painting() {
+		if (!paintingTried) {
+			paintingTried = true;
+			try (var in = SpaceScene.class.getResourceAsStream("/assets/feintcore/textures/title/dragons.png")) {
+				if (in == null) {
+					LOGGER.warn("Yin-yang dragons missing, showing the stone coin instead");
+				} else {
+					painting = new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Feint yin-yang dragons",
+							com.mojang.blaze3d.platform.NativeImage.read(in));
+				}
+			} catch (java.io.IOException | RuntimeException e) {
+				LOGGER.warn("Could not load the yin-yang dragons, showing the stone coin instead", e);
+			}
+		}
+		return painting;
 	}
 
 	private static void fail(RuntimeException e) {

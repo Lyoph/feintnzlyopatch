@@ -7,17 +7,18 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
- * The title background: a large yin-yang coin in 3D space (see {@link SpaceScene}). It drifts on its own and bounces
- * off the screen edges. Grab it with the mouse to move it; let go while moving to throw it. A throw slows back down to the drifting speed, and the
- * disc spins as it rolls. All positions are in GUI pixels. One instance is shared, so every menu screen shows the disc
- * where it is.
+ * The title background: a stone yin-yang turning slowly in the middle of the screen in drifting smoke, with two painted
+ * dragons coiled over it, their heads swaying slowly (see {@link SpaceScene}); if the dragons cannot be shown, a stone
+ * yin-yang coin turning slowly there instead.
+ * Nothing in it can be grabbed or moved. All positions are in GUI pixels.
  */
 public final class YinYangScene {
 	private static final YinYangScene INSTANCE = new YinYangScene();
 	private static final int[] SIZES = {32, 64, 128, 256, 512};
 	private static final Identifier[] SOLID = textures("yinyang_");
 	private static final Identifier[] LIGHT = textures("yinyang_light_");
-	private static final float BASE_SPIN = 0.35f;
+	/** Radians a second: one turn about every 25 seconds. */
+	private static final float BASE_SPIN = 0.25f;
 	private static final int TRAIL = 10;
 	/** Drifting speed, as a share of the smaller screen side per second. */
 	private static final float CRUISE = 0.11f;
@@ -79,20 +80,9 @@ public final class YinYangScene {
 		return !Float.isNaN(x) && Math.hypot(mx - x, my - y) <= radius + 4;
 	}
 
-	/** Starts a drag if the press is on the disc. */
+	/** The disc is fixed in place, so a press never grabs it. */
 	public boolean press(double mx, double my) {
-		if (!contains(mx, my)) {
-			return false;
-		}
-		dragging = true;
-		grabDx = x - (float) mx;
-		grabDy = y - (float) my;
-		lastDragX = (float) mx;
-		lastDragY = (float) my;
-		lastDragNanos = System.nanoTime();
-		dragVx = dragVy = 0;
-		vx = vy = 0;
-		return true;
+		return false;
 	}
 
 	public void drag(double mx, double my) {
@@ -141,11 +131,12 @@ public final class YinYangScene {
 		lastNanos = now;
 		time += dt;
 		radius = Math.max(28, Math.min(w, h) * 0.2f);
-		if (Float.isNaN(x)) {
-			x = homeX;
-			y = homeY;
-		}
-		step(dt, w, h);
+		// always in the middle, turning slowly
+		x = w / 2f;
+		y = h / 2f;
+		vx = vy = 0;
+		dragging = false;
+		angle = (float) ((angle + BASE_SPIN * dt) % (Math.PI * 2));
 		boolean over = dragging || contains(pointerX, pointerY);
 		hover += ((over ? 1 : 0) - hover) * Math.min(1, dt * 10);
 		grab += ((dragging ? 1 : 0) - grab) * Math.min(1, dt * 12);

@@ -3,23 +3,28 @@
 #moj_import <feintcore:feint_logo.glsl>
 
 // The "Feint logo" and "Yin yang" title backdrops, drawn whole in 3D, back to front:
-//   void     near-black space with a faint drifting haze and a soft glow behind the centrepiece
+//   void     deep blue space with banks of drifting nebula cloud lit along their edges, curtains of light from the
+//            top, a dust of far stars, and a soft glow behind the centrepiece
 //   stars    round stars on layers of depth, drifting slowly toward the viewer, so near ones pass faster (parallax)
 //   comets   a few shooting stars at a time, far off, each a bright head with a tapering tail
-//   hero     the centrepiece: the Feint mark (white, like the website's) inside two tilted rings of dots, or a glossy
-//            yin-yang coin that drifts, can be thrown, and tilts as it moves
+//   hero     the centrepiece: the Feint mark (white, like the website's) inside two tilted rings of dots, or a
+//            stone yin-yang coin turning slowly in the middle on charcoal
+// The "Yin yang" theme normally shows two dragons over a turning stone yin-yang in smoke instead (mode 2, see
+// painting()); the coin on charcoal is its fallback.
 // Pixels are measured from the top left, y down. The hero has its own eye straight in front of it, so it is never seen
 // skewed wherever it sits on the screen.
 layout(std140) uniform SpaceConfig {
     mat4 HeroRot;  // view-space directions into the hero's own space
     vec4 Screen;   // width, height (pixels), time (s), dim (0 to 1)
-    vec4 Look;     // camera lean x, y (-1 to 1), hover (0 to 1), mode (0 the logo, 1 the yin-yang, -1 none)
+    vec4 Look;     // camera lean x, y (-1 to 1), hover (0 to 1), mode (0 the logo, 1 the yin-yang coin, 2 the
+                   // yin-yang dragons, -1 none)
     vec4 Hero;     // centre x, y (pixels), size (pixels: the logo's square, or the coin's diameter), glow boost
     vec4 Motion;   // hero velocity x, y (pixels/s), ring clock (s), hero alpha
     vec4 Shape;    // the logo's shape, see feint_logo.glsl
 };
 
 uniform sampler2D SdfSampler;
+uniform sampler2D ArtSampler; // the yin-yang theme's dragons on transparency (mode 2)
 
 in vec2 texCoord;
 
@@ -92,6 +97,56 @@ vec3 stars(vec3 rd, float focal, float time) {
         acc += tint * (disc + halo) * energy * fade * twinkle * 1.15;
     }
     return acc;
+}
+
+// --------------------------------------------------------------------------------------------------------- nebula
+
+// Deep blue space with banks of glowing cloud: a slowly drifting, warped density field whose undersides catch a cold
+// light, bright curtains hanging from the top, and a fine dust of distant stars. q is the view direction on a plane
+// one unit ahead (so it leans with the camera); res.y-relative units.
+float nebulaDensity(vec2 q, float time) {
+    vec2 drift = vec2(time * 0.006, -time * 0.0025);
+    vec2 w = vec2(fbm(q * 1.3 + drift + 3.1), fbm(q * 1.3 - drift + 8.7));
+    float n = fbm(q * 1.6 + w * 1.25 + drift * 1.5);
+    // carve the banks: more cloud low down and to the sides, a clearer well round the middle
+    n += 0.16 * smoothstep(-0.1, 0.55, q.y) + 0.08 * smoothstep(0.3, 0.9, abs(q.x));
+    return n;
+}
+
+vec3 nebula(vec2 q, vec2 pix, vec2 res, float time) {
+    vec3 col = mix(vec3(0.003, 0.008, 0.026), vec3(0.008, 0.024, 0.070), smoothstep(0.9, -0.6, q.y));
+    float n = nebulaDensity(q, time);
+    // light from above: where the density falls away below a point, its edge is lit
+    float below = nebulaDensity(q + vec2(0.0, 0.018), time);
+    float wisps = fbm(q * 9.0 + vec2(n * 3.0, time * 0.01));
+    float fine = smoothstep(0.30, 0.80, wisps);
+    // a ragged edge: the threshold wanders with fine detail, so the banks end in torn, glowing lips
+    float edgeN = n + (fine - 0.5) * 0.07;
+    float body = smoothstep(0.545, 0.585, edgeN);
+    float lip = exp(-abs(edgeN - 0.565) * 55.0);
+    float light = clamp((n - below) * 10.0 + 0.25, 0.0, 1.0);
+    vec3 deep = vec3(0.016, 0.060, 0.20);
+    vec3 lit = vec3(0.30, 0.62, 1.0);
+    // inside a bank: deep blue, lighter toward its lit edge and in its wisps
+    float inner = smoothstep(0.75, 0.56, n);
+    col += deep * body * (0.55 + 0.55 * fine) + vec3(0.04, 0.13, 0.38) * body * inner * light * (0.5 + 0.7 * fine);
+    // the lip of each bank glows, brightest where it is lit from above
+    col += lit * lip * (0.25 + 0.95 * light) * (0.55 + 0.6 * fine);
+    // a soft halo spilling out past the edge
+    col += vec3(0.03, 0.09, 0.26) * exp(-max(0.565 - edgeN, 0.0) * 18.0) * (1.0 - body) * (0.4 + 0.6 * light);
+    // curtains of light hanging from the top
+    float curtain = fbm(vec2(q.x * 5.0 + time * 0.004, q.y * 0.5 - time * 0.01));
+    float topBand = smoothstep(0.15, -0.65, q.y);
+    col += vec3(0.08, 0.26, 0.75) * pow(smoothstep(0.45, 0.85, curtain), 2.0) * topBand * exp(-q.x * q.x * 2.2) * 0.9;
+    // fine dust of distant stars, brighter in the clear parts
+    vec2 cell = floor(pix / 3.0);
+    vec4 h = hash43(vec3(cell, 7.0));
+    if (h.w < 0.035) {
+        float d = length(pix - (cell + 0.5 + (h.xy - 0.5) * 1.6) * 3.0);
+        float b = mix(0.25, 0.9, h.z * h.z) * (0.75 + 0.25 * sin(time * (0.6 + h.x * 2.0) + h.y * 30.0));
+        col += vec3(0.75, 0.85, 1.0) * b * exp(-d * d * 1.6) * (1.0 - 0.5 * body);
+    }
+    return col;
 }
 
 // --------------------------------------------------------------------------------------------------------- comets
@@ -213,6 +268,13 @@ vec3 coinNormal(vec3 p) {
             + k.xxx * coinMap(p + k.xxx * h));
 }
 
+// The coin's face: a yin-yang carved in rough stone, in a plain raised rim. Face units: the face is a disc of radius
+// 1, y down.
+
+const float YY_R = 0.86;     // the yin-yang's radius
+const float BAND_IN = 0.895; // the rim
+const float BAND_OUT = 0.965;
+
 // 1 white, 0 black, on a disc of radius 1 (y down); e is the edge softness.
 float yinYang(vec2 u, float e) {
     float top = length(u - vec2(0.0, -0.5));
@@ -225,25 +287,62 @@ float yinYang(vec2 u, float e) {
     return c;
 }
 
+// the face's relief height; zone is 0 on the yin-yang, 1 on the rim
+float coinFace(vec2 u, float e, out float zone) {
+    float r = length(u);
+    // a raised yin-yang, a sunken groove round it, then the rim
+    float groove = smoothstep(YY_R - e, YY_R + 0.012 + e, r) * (1.0 - smoothstep(BAND_IN - 0.012 - e, BAND_IN + e, r));
+    float inBand = smoothstep(BAND_IN - e, BAND_IN + e, r);
+    float gold = mix(0.55, 0.9, smoothstep(BAND_OUT - e, BAND_OUT + 0.01 + e, r));
+    // the yin-yang domes very slightly, so its gloss moves as it turns
+    float dome = 0.5 - 0.15 * pow(r / YY_R, 2.0);
+    zone = max(groove, inBand);
+    return mix(mix(dome, -0.25, groove), gold, inBand);
+}
+
 vec3 coinShade(vec3 p, vec3 no, vec3 n, vec3 rdView, float e) {
     vec3 v = -rdView;
-    float rim = smoothstep(COIN_R - COIN_B * 1.6, COIN_R - COIN_B * 0.6, length(p.xy));
-    vec2 u = p.xy / (COIN_R - COIN_B * 1.6);
+    const float FACE = COIN_R - COIN_B * 1.6;
+    vec2 u = p.xy / FACE;
+    float mirror = 1.0;
     if (p.z > 0.0) {
         u.x = -u.x; // the back shows the same face, mirrored
+        mirror = -1.0;
     }
-    float w = yinYang(u, e);
-    vec3 albedo = mix(vec3(0.045, 0.048, 0.06), vec3(0.94, 0.945, 0.96), w);
-    albedo = mix(albedo, vec3(0.78, 0.80, 0.86), rim);
+    float onFace = smoothstep(0.85, 0.97, abs(no.z)) * (1.0 - smoothstep(0.985, 1.0, length(u)));
+    float zone;
+    float h = coinFace(u, e, zone);
+    // the relief bends the face's normal: sample the height either side
+    float s = max(e, 0.0015);
+    float z2;
+    float hx = (coinFace(u + vec2(s, 0.0), e, z2) - h) / s;
+    float hy = (coinFace(u + vec2(0.0, s), e, z2) - h) / s;
+    vec3 bumped = normalize(no + vec3(-hx * mirror, -hy, 0.0) * (1.1 / FACE) * onFace);
+    n = (transpose(HeroRot) * vec4(bumped, 0.0)).xyz;
+
     float wrap = 0.5 + 0.5 * dot(n, FEINT_KEY);
     float fill = max(dot(n, FEINT_FILL), 0.0);
-    vec3 col = albedo * (0.40 + 0.55 * wrap + 0.12 * fill);
     vec3 hk = normalize(FEINT_KEY + v);
     float nh = max(dot(n, hk), 0.0);
-    // a lacquered finish: a tight glint and a soft sheen, strongest on the black
-    col += vec3(1.0) * (pow(nh, 120.0) * 1.0 + pow(nh, 16.0) * mix(0.18, 0.08, w));
     float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-    col += vec3(0.85, 0.9, 1.0) * fres * 0.35;
+    vec3 refl = reflect(-v, n);
+    float sky = smoothstep(-0.3, 0.8, -refl.y); // y is down: light from above
+
+    // rough stone: mottled, speckled, matte, with only a faint sheen
+    float w = yinYang(u / YY_R, e / YY_R);
+    float mottle = fbm(u * 5.0 + 3.0);
+    float speck = noise(u * 90.0);
+    float stone = 0.78 + 0.32 * mottle + 0.14 * (speck - 0.5);
+    vec3 alb = mix(vec3(0.075, 0.077, 0.085), vec3(0.50, 0.505, 0.53), w) * stone;
+    vec3 col = alb * (0.42 + 0.62 * wrap + 0.10 * fill);
+    col += vec3(1.0) * (pow(nh, 24.0) * 0.06 + sky * 0.025);
+    col += vec3(0.85, 0.9, 1.0) * fres * 0.12;
+
+    // the rim and the coin's edge: darker stone
+    float rimness = max(zone, 1.0 - onFace);
+    vec3 rimAlb = vec3(0.16, 0.165, 0.18) * stone * (0.6 + 0.5 * smoothstep(0.1, 0.6, h));
+    vec3 rimCol = rimAlb * (0.35 + 0.7 * wrap) + vec3(1.0) * (pow(nh, 24.0) * 0.05 + fres * 0.08);
+    col = mix(col, rimCol, rimness);
     return clamp(col, 0.0, 1.0);
 }
 
@@ -282,6 +381,158 @@ bool coinTrace(vec3 ro, vec3 rd, float footprint, out float tHit, out float near
     return false;
 }
 
+// ------------------------------------------------------------------------------------------------ the charcoal
+
+// Behind the yin-yang: a dark, mottled charcoal surface with a fine grain, lighter behind the coin, a faint mist
+// drifting across it, and brushed ink rings round the coin.
+vec3 charcoal(vec2 pix, vec2 res, vec2 heroC, float heroSize, float time) {
+    vec2 uv = pix / res.y;
+    float mottle = fbm(uv * 3.2 + 1.7);
+    float fine = fbm(uv * 16.0 + 4.3);
+    float grain = hash12(floor(pix));
+    float v = 0.040 + 0.040 * mottle + 0.022 * (fine - 0.5) + (grain - 0.5) * 0.014;
+    // pale flecks, like a rough surface catching light
+    v += 0.05 * smoothstep(0.985, 1.0, hash12(floor(pix * 0.5) + 17.0)) * fine;
+    v += 0.018 * smoothstep(0.45, 0.85, fbm(uv * 1.4 + vec2(time * 0.012, -time * 0.004)));
+    float dC = length(pix - heroC) / heroSize;
+    v *= 1.0 + 0.55 * exp(-dC * dC * 0.8);
+    vec3 col = vec3(v) * vec3(0.97, 0.985, 1.02);
+    // brushed rings round the coin, broken and dry like a brush stroke, turning with it
+    vec2 q = (pix - heroC) / (heroSize * 0.5);
+    float r = length(q);
+    float th = atan(q.y, q.x) + time * 0.25;
+    float rings = 0.0;
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float rad = 1.07 + 0.075 * fi;
+        float width = 0.022 + 0.012 * sin(th * 2.0 + fi * 2.0);
+        float dry = smoothstep(0.35, 0.7, fbm(vec2(th * 6.0 + fi * 11.0, r * 40.0)));
+        float span = smoothstep(-0.2, 0.3, sin(th + fi * 2.4)) ;
+        rings = max(rings, (1.0 - smoothstep(width * 0.6, width, abs(r - rad))) * dry * span);
+    }
+    col = mix(col, vec3(0.20, 0.205, 0.22), rings * 0.8);
+    return col;
+}
+
+// ------------------------------------------------------------------------------------------------- the painting
+
+// The yin-yang theme, in three layers. At the back, drifting smoke like the launcher's. In the middle, a stone yin-yang
+// with two broken rings round it, turning slowly. On top, two painted dragons (textures/title/dragons.png, 736 x 1308,
+// on transparency) fitted to the screen's height, casting a soft shadow on the stone. Only the dragons' heads move: each
+// is turned a little round its neck, fading to nothing a short way out, so the bodies stay exactly as painted.
+const vec2 ART = vec2(736.0, 1308.0);
+const vec2 YY_C = vec2(370.0, 660.0); // the yin-yang's centre and radius on the dragons' canvas
+const float YY_SIZE = 200.0;
+
+vec2 swayHead(vec2 a, vec2 head, vec2 neck, float reach, float angle) {
+    float w = 1.0 - smoothstep(reach * 0.45, reach, length(a - head));
+    float k = -angle * w;
+    vec2 d = a - neck;
+    return neck + vec2(d.x * cos(k) - d.y * sin(k), d.x * sin(k) + d.y * cos(k));
+}
+
+// the launcher's smoke (feint-client-launcher, startSmoke): where smoke gathers, then warped ridged filaments in it
+float smokeFbm(vec2 p) {
+    return noise(p) * 0.5 + noise(p * 2.03) * 0.27 + noise(p * 4.1) * 0.15 + noise(p * 8.3) * 0.08;
+}
+
+float smokeFbm2(vec2 p) {
+    return noise(p) * 0.65 + noise(p * 2.1) * 0.35;
+}
+
+float smoke(vec2 pix, vec2 res, float time) {
+    vec2 f = pix / res;
+    vec2 n = vec2(f.x * res.x / res.y, f.y) * 2.4;
+    float cover = smokeFbm2(n * 0.45 + vec2(time * 0.03, -time * 0.02));
+    float warp = smokeFbm2(n * 0.9 + vec2(time * 0.05, -time * 0.035));
+    float v = smokeFbm(n * 1.25 + vec2(warp * 2.4 - time * 0.07, warp * 1.7 + time * 0.04));
+    float ridge = 1.0 - abs(v * 2.0 - 1.0);
+    float body = max(0.0, cover - 0.36);
+    float wisp = min(1.0, pow(ridge, 5.0) * body * 3.6);
+    float haze = min(1.0, body * 1.4);
+    return min(110.0, wisp * 85.0 + haze * 9.0) / 255.0;
+}
+
+// 1 light, 0 dark, on a disc of radius 1 (y down): light on the right with its dark eye at the top
+float yinYangLayer(vec2 u, float e) {
+    float top = length(u - vec2(0.0, -0.5));
+    float bottom = length(u - vec2(0.0, 0.5));
+    float c = smoothstep(-e, e, u.x);
+    c = mix(c, 1.0, 1.0 - smoothstep(0.5 - e, 0.5 + e, top));
+    c = mix(c, 0.0, 1.0 - smoothstep(0.5 - e, 0.5 + e, bottom));
+    c = mix(c, 0.0, 1.0 - smoothstep(0.2 - e, 0.2 + e, top));
+    c = mix(c, 1.0, 1.0 - smoothstep(0.2 - e, 0.2 + e, bottom));
+    return c;
+}
+
+// the stone yin-yang and its rings over the backdrop, turned by spin; a is on the dragons' canvas, px one screen pixel
+vec3 stoneYinYang(vec3 col, vec2 a, float spin, float px) {
+    vec2 d = (a - YY_C) / YY_SIZE;
+    float cs = cos(spin), sn = sin(spin);
+    vec2 u = vec2(d.x * cs + d.y * sn, -d.x * sn + d.y * cs);
+    float r = length(u);
+    float e = px / YY_SIZE * 1.2;
+    // the stone's grain turns with it
+    vec2 g = u * YY_SIZE;
+    float grain = 0.82 + 0.30 * fbm(g * 0.045 + 5.0) + 0.22 * (hash12(floor(g * 1.3)) - 0.5) + 0.10 * (fbm(g * 0.6) - 0.5);
+    float wear = smoothstep(0.35, 0.75, fbm(g * 0.012 + 11.0));
+    vec3 light = vec3(0.50, 0.50, 0.565) * grain * (0.92 + 0.12 * wear);
+    vec3 dark = vec3(0.090, 0.088, 0.108) * (0.85 + 0.35 * (grain - 0.82));
+    float disc = 1.0 - smoothstep(1.0 - e, 1.0 + e, r);
+    vec3 face = mix(dark, light, yinYangLayer(u, e));
+    // a little shading toward the rim, as if lit from the upper left
+    face *= 0.93 + 0.10 * dot(normalize(u + 1e-4), normalize(vec2(-0.5, -0.8))) * smoothstep(0.75, 1.0, r);
+    col = mix(col, face, disc);
+    // two rings, each laid down in broken brush strokes that turn with the stone
+    float th = atan(u.y, u.x);
+    for (int i = 0; i < 2; i++) {
+        float fi = float(i);
+        float rad = 1.105 + 0.12 * fi;
+        float width = (0.042 - 0.012 * fi) * (0.8 + 0.4 * noise(vec2(th * 3.0 + fi * 7.0, 1.0)));
+        float band = 1.0 - smoothstep(width - e, width + e, abs(r - rad));
+        float stroke = smoothstep(0.30, 0.55, fbm(vec2(th * 1.6 + fi * 13.0, fi)) + 0.15 * sin(th * 2.0 + fi * 2.4));
+        float dry = 0.75 + 0.25 * smoothstep(0.3, 0.7, fbm(vec2(th * 30.0 + fi * 11.0, r * 60.0)));
+        vec3 ringCol = vec3(0.40, 0.40, 0.45) * grain * dry;
+        col = mix(col, ringCol, band * stroke * 0.92);
+    }
+    return col;
+}
+
+vec3 painting(vec2 pix, vec2 res, vec2 heroC, float heroSize, float time) {
+    float scale = res.y / ART.y;
+    vec2 a0 = (pix - vec2(heroC.x, res.y * 0.5)) / scale + ART * 0.5;
+    float px = 1.0 / scale;
+
+    // the back: near black, and the launcher's smoke, calmer toward the middle
+    float calm = min(1.0, abs(pix.x / res.x - 0.5) * 2.0 + 0.3);
+    vec3 col = vec3(4.0 / 255.0) + vec3(smoke(pix, res, time) * calm);
+    col += vec3(0.010, 0.010, 0.013) * (1.0 - smoothstep(0.0, 1.0, length((a0 - YY_C) / (YY_SIZE * 2.6))));
+
+    // the middle: the yin-yang, turning slowly
+    col = stoneYinYang(col, a0, time * 0.12, px);
+
+    // the top: the dragons, their heads swaying, with a soft shadow on what lies under them
+    vec2 a = swayHead(a0, vec2(250.0, 195.0), vec2(205.0, 300.0), 130.0, 0.035 * sin(time * 0.50) + 0.015 * sin(time * 0.23));
+    a = swayHead(a, vec2(480.0, 1110.0), vec2(525.0, 1005.0), 130.0, 0.035 * sin(time * 0.43 + 2.0) + 0.015 * sin(time * 0.19));
+    float shade = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float fi = float(i);
+        vec2 o = vec2(9.0, 14.0) + 7.0 * vec2(cos(fi * 1.047), sin(fi * 1.047));
+        shade += texture(ArtSampler, clamp((a - o) / ART, 0.0, 1.0)).a;
+    }
+    col *= 1.0 - 0.45 * shade / 6.0;
+    vec4 dragons = texture(ArtSampler, clamp(a / ART, vec2(0.5) / ART, 1.0 - vec2(0.5) / ART));
+    if (any(lessThan(a, vec2(0.0))) || any(greaterThan(a, ART))) {
+        dragons = vec4(0.0);
+    }
+    col = mix(col, dragons.rgb, dragons.a);
+
+    // the launcher's vignette, off-centre a little
+    vec2 v = (pix / res - vec2(0.55, 0.45)) / vec2(0.7, 0.6);
+    col *= 1.0 - 0.45 * smoothstep(0.35, 1.1, length(v));
+    return col;
+}
+
 // ----------------------------------------------------------------------------------------------------------- main
 
 void main() {
@@ -308,16 +559,24 @@ void main() {
     vec3 col = vec3(0.006, 0.007, 0.010) + vec3(0.016, 0.018, 0.026) * smoothstep(0.35, 0.9, haze);
     col += vec3(0.020, 0.021, 0.026) * smoothstep(0.55, 1.0, pix.y / res.y);
 
-    col += stars(rd, focal, time);
-    col += comets(pix, centre, focal, time);
+    if (mode > 1.5) {
+        col = painting(pix, res, heroC, heroSize, time);
+    } else if (mode > 0.5) {
+        // the yin-yang coin's own backdrop: charcoal instead of stars
+        col = charcoal(pix, res, heroC, heroSize, time);
+    } else {
+        col = nebula(rd.xy / rd.z * 1.15 * vec2(1.0), pix, res, time);
+        col += stars(rd, focal, time) * vec3(0.85, 0.93, 1.05);
+        col += comets(pix, centre, focal, time);
+    }
 
     // the crest glow behind the centrepiece, breathing slowly (as on the website)
-    if (mode > -0.5) {
+    if (mode > -0.5 && mode < 1.5) {
         float breathe = 0.5 + 0.5 * cos(time * 2.0 * PI / 4.0);
         float x = length(pix - heroC) / (heroSize * 0.95 * (1.0 - 0.06 * (1.0 - breathe)));
         float crest = x < 0.4 ? mix(0.16, 0.04, x / 0.4) : mix(0.04, 0.0, clamp((x - 0.4) / 0.28, 0.0, 1.0));
         crest = crest * mix(0.62, 1.0, breathe) * (1.0 + hover * 0.6 + Hero.w * 0.5);
-        col += vec3(crest);
+        col += (mode > 0.5 ? vec3(crest) * 0.25 : vec3(crest) * vec3(0.70, 0.86, 1.15));
         // a thrown coin leaves a soft streak behind it
         float speed = length(Motion.xy);
         if (speed > 1.0) {
@@ -330,7 +589,7 @@ void main() {
     }
 
     // the centrepiece, from its own eye
-    if (mode > -0.5) {
+    if (mode > -0.5 && mode < 1.5) {
         float fit = mode < 0.5 ? heroSize / 150.0 : heroSize / (COIN_R * 2.0);
         vec3 toPlane = vec3((pix - heroC) / fit, CAMERA);
         float planeDist = length(toPlane);
@@ -379,6 +638,11 @@ void main() {
                     + ring(eye, hrd, 99.4, 0.22, -0.38, 2.1, footprint, hit, t, Motion.z);
             col += rings * (1.0 + hover * 0.5) * alpha;
         }
+    }
+
+    if (mode > 1.5) {
+        // the grain of a print
+        col *= 0.95 + 0.10 * hash12(floor(pix) + 3.0);
     }
 
     // a gentle vignette, then the dim behind other menus

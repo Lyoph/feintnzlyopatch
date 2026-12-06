@@ -66,7 +66,9 @@ bool feintLogoTrace(sampler2D sdf, vec3 ro, vec3 rd, vec4 shape, float footprint
     nearPx = 1e9;
     nearPxT = 0.0;
     nearUnits = 1e9;
-    float slab = shape.x + 0.05;
+    // march well beyond the slab's faces too, so the glow (which fades over a few units) is measured all round it and
+    // never ends on the straight line where a ray first meets the slab
+    float slab = shape.x + 14.0;
     float t0;
     float t1;
     if (abs(rd.z) < 1e-5) {
