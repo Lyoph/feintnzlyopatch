@@ -115,7 +115,6 @@ client/java/dev/feintclient/core/client/render/TrapBoxRenderer.java
 client/java/dev/feintclient/core/client/util/AimSmoother.java
 client/java/dev/feintclient/core/client/util/BaritoneBridge.java
 client/java/dev/feintclient/core/client/util/ChunkScan.java
-client/java/dev/feintclient/core/client/util/ContainerScreenHelper.java
 client/java/dev/feintclient/core/client/util/CrystalDamage.java
 client/java/dev/feintclient/core/client/util/Elytra.java
 client/java/dev/feintclient/core/client/util/GrimLenience.java

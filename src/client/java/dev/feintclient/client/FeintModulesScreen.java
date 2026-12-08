@@ -56,7 +56,6 @@ public final class FeintModulesScreen extends Screen {
     private int itemCount;
     private int cols;
     private int visibleRows;
-    // layout
     private int left;
     private int top;
     private int panelW;
@@ -357,7 +356,6 @@ public final class FeintModulesScreen extends Screen {
                     themeSwatch(g, theme, cx + 19, cy + CARD_H / 2, 8, active ? FeintUi.seconds() * 0.8 : 0);
                     FeintUi.label(g, font, theme.label(), cx + 36, cy + 8, w - 64, FeintUi.TEXT);
                     FeintUi.label(g, font, theme.description(), cx + 36, cy + 21, w - 46, FeintUi.MUTED);
-                    // radio
                     int rx = cx + w - 18;
                     int ry = cy + 12;
                     FeintUi.surface(g, rx - 5, ry - 5, 11, 11, 5, active ? FeintUi.ACCENT : FeintUi.MUTED, FeintUi.SURFACE);
@@ -392,7 +390,6 @@ public final class FeintModulesScreen extends Screen {
             }
         }));
 
-        // Enabled row
         int y = top + 62;
         dynamic.add(addRenderableWidget(new FeintButton(x, y, w, 22, Component.literal("Enabled"), button -> {
             if (available) toggleModule(module);
@@ -412,7 +409,6 @@ public final class FeintModulesScreen extends Screen {
             }
         }));
 
-        // Settings group
         y += 46;
         int groupX = x + 1;
         int groupW = w - 2;
@@ -444,7 +440,6 @@ public final class FeintModulesScreen extends Screen {
             }
         }));
 
-        // Reset
         int resetY = y + ROW_H * 2 + 12;
         if (VisualOptions.configurable(module.id())) {
             dynamic.add(addRenderableWidget(new FeintButton(x, resetY, w, 18, Component.literal("Options"),

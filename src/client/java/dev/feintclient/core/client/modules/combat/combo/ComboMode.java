@@ -11,73 +11,73 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.phys.EntityHitResult;
 
 public abstract class ComboMode {
-   protected static final Minecraft mc = Minecraft.getInstance();
-   protected int attackTick = -1;
+	protected static final Minecraft mc = Minecraft.getInstance();
+	protected int attackTick = -1;
 
-   public void onEnable() {
-      this.attackTick = -1;
-   }
+	public void onEnable() {
+		attackTick = -1;
+	}
 
-   public void onDisable() {
-      this.attackTick = -1;
-   }
+	public void onDisable() {
+		attackTick = -1;
+	}
 
-   public void onAttack(AttackStartEvent e) {
-      if (mc.player != null && mc.level != null) {
-         if (mc.screen == null) {
-            if (this.validateAttack(e)) {
-               if (ComboHelper.instance == null || !ComboHelper.instance.getSetting("Only Sword", false) || this.isSword()) {
-                  if (mc.hitResult != null) {
-                     if (mc.hitResult instanceof EntityHitResult hit) {
-                        if (hit.getEntity() instanceof LivingEntity target) {
-                           if (this.isEntityAllowed(target)) {
-                              this.attackTick = mc.player.tickCount;
-                           }
-                        }
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
+	public void onAttack(AttackStartEvent e) {
+		if (mc.player != null && mc.level != null) {
+			if (mc.screen == null) {
+				if (validateAttack(e)) {
+					if (ComboHelper.instance == null || !ComboHelper.instance.getSetting("Only Sword", false) || isSword()) {
+						if (mc.hitResult != null) {
+							if (mc.hitResult instanceof EntityHitResult hit) {
+								if (hit.getEntity() instanceof LivingEntity target) {
+									if (isEntityAllowed(target)) {
+										attackTick = mc.player.tickCount;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
-   public void onMovement(MoveFix.EventMovementInput e) {
-      if (mc.player != null && mc.level != null) {
-         if (mc.screen == null) {
-            if (!mc.player.isDeadOrDying()) {
-               if (this.attackTick != -1) {
-                  this.applyMovement(e);
-               }
-            }
-         }
-      }
-   }
+	public void onMovement(MoveFix.EventMovementInput e) {
+		if (mc.player != null && mc.level != null) {
+			if (mc.screen == null) {
+				if (!mc.player.isDeadOrDying()) {
+					if (attackTick != -1) {
+						applyMovement(e);
+					}
+				}
+			}
+		}
+	}
 
-   protected boolean validateAttack(AttackStartEvent e) {
-      return true;
-   }
+	protected boolean validateAttack(AttackStartEvent e) {
+		return true;
+	}
 
-   protected abstract void applyMovement(MoveFix.EventMovementInput var1);
+	protected abstract void applyMovement(MoveFix.EventMovementInput input);
 
-   protected boolean isEntityAllowed(LivingEntity entity) {
-      if (entity == null) {
-         return false;
-      } else {
-         return Friends.isProtected(entity) ? false : entity.isAlive() && !entity.isRemoved() && !entity.isDeadOrDying();
-      }
-   }
+	protected boolean isEntityAllowed(LivingEntity entity) {
+		if (entity == null) {
+			return false;
+		} else {
+			return Friends.isProtected(entity) ? false : entity.isAlive() && !entity.isRemoved() && !entity.isDeadOrDying();
+		}
+	}
 
-   private boolean isSword() {
-      if (mc.player == null) {
-         return false;
-      } else {
-         ItemStack stack = mc.player.getMainHandItem();
-         if (stack.isEmpty()) {
-            return false;
-         } else {
-            return stack.getItem() instanceof TridentItem ? true : stack.is(ItemTags.SWORDS);
-         }
-      }
-   }
+	private boolean isSword() {
+		if (mc.player == null) {
+			return false;
+		} else {
+			ItemStack stack = mc.player.getMainHandItem();
+			if (stack.isEmpty()) {
+				return false;
+			} else {
+				return stack.getItem() instanceof TridentItem ? true : stack.is(ItemTags.SWORDS);
+			}
+		}
+	}
 }

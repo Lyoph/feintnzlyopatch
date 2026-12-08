@@ -805,16 +805,20 @@ public final class AzuraHud {
 	private long boundAt;
 	private final Smooth keysHeight = new Smooth(40, 16);
 
-	float keybinds(GuiGraphics g, float top, int gw, int gh, float k) {
-		if (dark()) {
-			return darkKeybinds(g, top, gw, gh, k);
-		}
+	private void refreshBound() {
 		long nanos = System.nanoTime();
 		if (nanos - boundAt > 250_000_000L) {
 			boundAt = nanos;
 			bound = modules.all().stream().filter(m -> m.keybind().isBound() && (!settings.keybindsOnlyOn.get() || m.isEnabled()))
 					.sorted(Comparator.comparing(Module::displayName)).limit(Math.round(settings.keybindsMax.get())).toList();
 		}
+	}
+
+	float keybinds(GuiGraphics g, float top, int gw, int gh, float k) {
+		if (dark()) {
+			return darkKeybinds(g, top, gw, gh, k);
+		}
+		refreshBound();
 		if (bound.isEmpty() && !HudOverlay.editing()) {
 			return top - 6 * k;
 		}
@@ -1221,12 +1225,7 @@ public final class AzuraHud {
 
 	/** Dark keybinds: a header pill, then each bound module as its own pill with its key in a chip beside it. */
 	private float darkKeybinds(GuiGraphics g, float top, int gw, int gh, float k) {
-		long nanos = System.nanoTime();
-		if (nanos - boundAt > 250_000_000L) {
-			boundAt = nanos;
-			bound = modules.all().stream().filter(m -> m.keybind().isBound() && (!settings.keybindsOnlyOn.get() || m.isEnabled()))
-					.sorted(Comparator.comparing(Module::displayName)).limit(Math.round(settings.keybindsMax.get())).toList();
-		}
+		refreshBound();
 		if (bound.isEmpty() && !HudOverlay.editing()) {
 			return top - 6 * k;
 		}

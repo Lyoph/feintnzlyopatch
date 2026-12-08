@@ -6,28 +6,28 @@ import java.util.function.Consumer;
 import dev.feintclient.core.client.modules.movement.MoveFix;
 
 public final class MovementInputEvents {
-   private static final List<Consumer<MoveFix.EventMovementInput>> LISTENERS = new CopyOnWriteArrayList<>();
-   public static MoveFix.EventMovementInput lastEvent = null;
+	private static final List<Consumer<MoveFix.EventMovementInput>> LISTENERS = new CopyOnWriteArrayList<>();
+	public static MoveFix.EventMovementInput lastEvent = null;
 
-   private MovementInputEvents() {
-   }
+	private MovementInputEvents() {
+	}
 
-   public static void register(Consumer<MoveFix.EventMovementInput> listener) {
-      LISTENERS.add(listener);
-   }
+	public static void register(Consumer<MoveFix.EventMovementInput> listener) {
+		LISTENERS.add(listener);
+	}
 
-   public static void fire(MoveFix.EventMovementInput event) {
-      lastEvent = event;
+	public static void fire(MoveFix.EventMovementInput event) {
+		lastEvent = event;
 
-      for (Consumer<MoveFix.EventMovementInput> l : LISTENERS) {
-         try {
-            l.accept(event);
-         } catch (Exception var4) {
-         }
-      }
-   }
+		for (Consumer<MoveFix.EventMovementInput> l : LISTENERS) {
+			try {
+				l.accept(event);
+			} catch (Exception ignored) {
+			}
+		}
+	}
 
-   public static void clear() {
-      LISTENERS.clear();
-   }
+	public static void clear() {
+		LISTENERS.clear();
+	}
 }
