@@ -5,6 +5,8 @@ on: [pull_request, push]
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -28,3 +30,10 @@ jobs:
           path: |
             versions/*/build/libs/*.jar
             versions/*/build-legit/libs/*.jar
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls versions/*/build*/libs/*.jar | grep -v -- '-sources\.jar$' | xargs \
+            gh release create "$GITHUB_REF_NAME" --title "Feint Client $GITHUB_REF_NAME" --generate-notes
