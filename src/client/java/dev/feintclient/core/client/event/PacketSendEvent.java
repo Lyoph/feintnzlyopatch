@@ -3,23 +3,23 @@ package dev.feintclient.core.client.event;
 import net.minecraft.network.protocol.Packet;
 
 public class PacketSendEvent {
-   private final Packet<?> packet;
-   private boolean cancelled;
+	private final Packet<?> packet;
+	private boolean cancelled;
 
-   public PacketSendEvent(Packet<?> packet) {
-      this.packet = packet;
-      this.cancelled = false;
-   }
+	public PacketSendEvent(Packet<?> packet) {
+		this.packet = packet;
+		cancelled = false;
+	}
 
-   public Packet<?> getPacket() {
-      return this.packet;
-   }
+	public Packet<?> getPacket() {
+		return this.packet;
+	}
 
-   public boolean isCancelled() {
-      return this.cancelled;
-   }
+	public boolean isCancelled() {
+		return cancelled;
+	}
 
-   public void cancel() {
-      this.cancelled = true;
-   }
+	public void cancel() {
+		cancelled = true;
+	}
 }

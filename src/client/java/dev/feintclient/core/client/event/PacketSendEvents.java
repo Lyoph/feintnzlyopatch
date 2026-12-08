@@ -6,32 +6,32 @@ import java.util.function.Consumer;
 import dev.feintclient.core.client.event.PacketSendEvent;
 
 public final class PacketSendEvents {
-   private static final List<Consumer<PacketSendEvent>> LISTENERS = new CopyOnWriteArrayList<>();
+	private static final List<Consumer<PacketSendEvent>> LISTENERS = new CopyOnWriteArrayList<>();
 
-   private PacketSendEvents() {
-   }
+	private PacketSendEvents() {
+	}
 
-   public static void register(Consumer<PacketSendEvent> listener) {
-      LISTENERS.add(listener);
-   }
+	public static void register(Consumer<PacketSendEvent> listener) {
+		LISTENERS.add(listener);
+	}
 
-   public static void unregister(Consumer<PacketSendEvent> listener) {
-      LISTENERS.remove(listener);
-   }
+	public static void unregister(Consumer<PacketSendEvent> listener) {
+		LISTENERS.remove(listener);
+	}
 
-   public static PacketSendEvent fire(PacketSendEvent event) {
+	public static PacketSendEvent fire(PacketSendEvent event) {
 
-      for (Consumer<PacketSendEvent> l : LISTENERS) {
-         try {
-            l.accept(event);
-         } catch (Exception var4) {
-         }
-      }
+		for (Consumer<PacketSendEvent> l : LISTENERS) {
+			try {
+				l.accept(event);
+			} catch (Exception ignored) {
+			}
+		}
 
-      return event;
-   }
+		return event;
+	}
 
-   public static void clear() {
-      LISTENERS.clear();
-   }
+	public static void clear() {
+		LISTENERS.clear();
+	}
 }

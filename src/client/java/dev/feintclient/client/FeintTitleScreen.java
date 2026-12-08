@@ -107,7 +107,6 @@ public final class FeintTitleScreen extends Screen {
         double progress = ClientSettings.enabled("gui_animation") ? Math.clamp(time / REVEAL_SECONDS, 0, 1) : 1;
         double eased = progress * progress * (3 - 2 * progress);
 
-        // soft floor shadow
         int shadowW = previewWidth * 2 / 3;
         int floorY = previewY + previewHeight - 4;
         FeintUi.round(graphics, previewX - shadowW / 2, floorY - 3, shadowW, 7, 3, ((int) (70 * eased) << 24));

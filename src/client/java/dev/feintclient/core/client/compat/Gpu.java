@@ -45,7 +45,7 @@ public final class Gpu {
 
 	/**
 	 * Whether Iris is installed. From 26.3 Iris ends the level's main render pass after the solid part and opens its own
-	 * for the translucent part, as Feint's MainPassSplitMixin does; with Iris there, Feint leaves the opening to it.
+	 * for the translucent part; with Iris there, Feint leaves the opening to it.
 	 */
 	public static boolean irisSplitsMainPass() {
 		return IRIS;

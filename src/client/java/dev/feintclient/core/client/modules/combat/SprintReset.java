@@ -13,54 +13,54 @@ import dev.feintclient.core.client.modules.combat.combo.WTap;
 import dev.feintclient.core.client.modules.movement.MoveFix;
 
 public class SprintReset extends SchemaModule {
-   private static final String W_TAP = "W-Tap";
-   private static final String S_TAP = "S-Tap";
-   private final Map<String, ComboMode> modes = new LinkedHashMap<>();
+	private static final String W_TAP = "W-Tap";
+	private static final String S_TAP = "S-Tap";
+	private final Map<String, ComboMode> modes = new LinkedHashMap<>();
 
-   public SprintReset() {
-      super("Sprint Reset", "Combat");
-      ComboHelper.instance = this;
-      this.modes.put("W-Tap", new WTap());
-      this.modes.put("S-Tap", new STap());
-      AttackEvents.register(this::onAttack);
-      MovementInputEvents.register(this::onMovement);
-   }
+	public SprintReset() {
+		super("Sprint Reset", "Combat");
+		ComboHelper.instance = this;
+		modes.put("W-Tap", new WTap());
+		modes.put("S-Tap", new STap());
+		AttackEvents.register(this::onAttack);
+		MovementInputEvents.register(this::onMovement);
+	}
 
-   @Override
-   public void onEnable() {
-      this.modes.values().forEach(ComboMode::onEnable);
-   }
+	@Override
+	public void onEnable() {
+		modes.values().forEach(ComboMode::onEnable);
+	}
 
-   @Override
-   public void onDisable() {
-      this.modes.values().forEach(ComboMode::onDisable);
-   }
+	@Override
+	public void onDisable() {
+		modes.values().forEach(ComboMode::onDisable);
+	}
 
-   private void onAttack(AttackStartEvent e) {
-      if (this.isEnabled()) {
-         ComboMode mode = this.getCurrentMode();
-         if (mode != null) {
-            mode.onAttack(e);
-         }
-      }
-   }
+	private void onAttack(AttackStartEvent e) {
+		if (isEnabled()) {
+			ComboMode mode = getCurrentMode();
+			if (mode != null) {
+				mode.onAttack(e);
+			}
+		}
+	}
 
-   private void onMovement(MoveFix.EventMovementInput e) {
-      if (this.isEnabled()) {
-         ComboMode mode = this.getCurrentMode();
-         if (mode != null) {
-            mode.onMovement(e);
-         }
-      }
-   }
+	private void onMovement(MoveFix.EventMovementInput e) {
+		if (isEnabled()) {
+			ComboMode mode = getCurrentMode();
+			if (mode != null) {
+				mode.onMovement(e);
+			}
+		}
+	}
 
-   private ComboMode getCurrentMode() {
-      String mode = this.getSetting("Mode", "W-Tap");
-      return this.modes.get(mode);
-   }
+	private ComboMode getCurrentMode() {
+		String mode = getSetting("Mode", "W-Tap");
+		return modes.get(mode);
+	}
 
-   @Override
-   public <T> T getSetting(String key, T defaultValue) {
-      return super.getSetting(key, defaultValue);
-   }
+	@Override
+	public <T> T getSetting(String key, T defaultValue) {
+		return super.getSetting(key, defaultValue);
+	}
 }

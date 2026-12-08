@@ -40,340 +40,340 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class FakeLag extends SchemaModule {
-   private static final int GHOST_ID = -1337900;
-   private static final UUID GHOST_UUID = UUID.fromString("fa4e1a90-0000-4000-8000-000000000001");
-   private static FakeLag INSTANCE;
-   private final Random rng = new Random();
-   private final Deque<Packet<?>> queue = new ArrayDeque<>();
-   private FakeLag.Phase phase = FakeLag.Phase.HOLDING;
-   private long phaseStart = 0L;
-   private float holdDur = 0.0F;
-   private float lastHealth = -1.0F;
-   private volatile boolean releasing = false;
-   private Vec3 serverPos = null;
-   private float serverYaw = 0.0F;
-   private float serverPitch = 0.0F;
-   private RemotePlayer ghost;
-   private ClientLevel ghostLevel;
+	private static final int GHOST_ID = -1337900;
+	private static final UUID GHOST_UUID = UUID.fromString("fa4e1a90-0000-4000-8000-000000000001");
+	private static FakeLag INSTANCE;
+	private final Random rng = new Random();
+	private final Deque<Packet<?>> queue = new ArrayDeque<>();
+	private FakeLag.Phase phase = FakeLag.Phase.HOLDING;
+	private long phaseStart = 0L;
+	private float holdDur = 0.0F;
+	private float lastHealth = -1.0F;
+	private volatile boolean releasing = false;
+	private Vec3 serverPos = null;
+	private float serverYaw = 0.0F;
+	private float serverPitch = 0.0F;
+	private RemotePlayer ghost;
+	private ClientLevel ghostLevel;
 
-   public FakeLag() {
-      super("Fake Lag", "Combat");
-      INSTANCE = this;
-      PacketSendEvents.register(this::onPacketSend);
-      PacketReceiveEvents.register(this::onPacketReceive);
-      AttackEvents.register(this::onAttack);
-      WorldRenderEvent.register(this::onWorldRender);
-   }
+	public FakeLag() {
+		super("Fake Lag", "Combat");
+		INSTANCE = this;
+		PacketSendEvents.register(this::onPacketSend);
+		PacketReceiveEvents.register(this::onPacketReceive);
+		AttackEvents.register(this::onAttack);
+		WorldRenderEvent.register(this::onWorldRender);
+	}
 
-   public static boolean isGhost(Entity e) {
-      FakeLag f = INSTANCE;
-      return f != null && f.ghost != null && e == f.ghost;
-   }
+	public static boolean isGhost(Entity e) {
+		FakeLag f = INSTANCE;
+		return f != null && f.ghost != null && e == f.ghost;
+	}
 
-   public static int ghostColor() {
-      FakeLag f = INSTANCE;
-      if (f == null) {
-         return 3833804;
-      }
+	public static int ghostColor() {
+		FakeLag f = INSTANCE;
+		if (f == null) {
+			return 3833804;
+		}
 
-      int rgb = ColorStrings.resolveRgb(f.getSetting("Render Color", "#3a7fcc"), 3833804, false);
-      return rgb & 16777215;
-   }
+		int rgb = ColorStrings.resolveRgb(f.getSetting("Render Color", "#3a7fcc"), 3833804, false);
+		return rgb & 16777215;
+	}
 
-   @Override
-   public void onEnable() {
-      this.queue.clear();
-      this.lastHealth = -1.0F;
-      this.startHolding();
-   }
+	@Override
+	public void onEnable() {
+		queue.clear();
+		lastHealth = -1.0F;
+		startHolding();
+	}
 
-   @Override
-   public void onDisable() {
-      this.flushAll();
-      this.serverPos = null;
-      this.despawnGhost();
-   }
+	@Override
+	public void onDisable() {
+		flushAll();
+		serverPos = null;
+		despawnGhost();
+	}
 
-   @Override
-   public void onTick() {
-      if (this.isEnabled()) {
-         Minecraft mc = Minecraft.getInstance();
-         if (mc.player != null && mc.level != null && !mc.hasSingleplayerServer()) {
-            float hp = mc.player.getHealth();
-            if (this.lastHealth < 0.0F) {
-               this.lastHealth = hp;
-            }
+	@Override
+	public void onTick() {
+		if (isEnabled()) {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.player != null && mc.level != null && !mc.hasSingleplayerServer()) {
+				float hp = mc.player.getHealth();
+				if (lastHealth < 0.0F) {
+					lastHealth = hp;
+				}
 
-            if (this.getSetting("Flush On Damage", true) && hp < this.lastHealth && !this.queue.isEmpty()) {
-               this.flushAll();
-               this.startHolding();
-            }
+				if (getSetting("Flush On Damage", true) && hp < lastHealth && !queue.isEmpty()) {
+					flushAll();
+					startHolding();
+				}
 
-            this.lastHealth = hp;
-            if (this.getSetting("Flush On Eat", false) && mc.player.isUsingItem() && !this.queue.isEmpty()) {
-               this.flushAll();
-               this.startHolding();
-            }
+				lastHealth = hp;
+				if (getSetting("Flush On Eat", false) && mc.player.isUsingItem() && !queue.isEmpty()) {
+					flushAll();
+					startHolding();
+				}
 
-            long now = System.currentTimeMillis();
-            switch (this.phase) {
-               case HOLDING:
-                  if ((float)(now - this.phaseStart) >= this.holdDur) {
-                     this.phase = FakeLag.Phase.RELEASING;
-                     this.releaseOneTick(mc);
-                  } else {
-                     this.updateGhost(mc);
-                  }
-                  break;
-               case RELEASING:
-                  this.releaseOneTick(mc);
-                  break;
-               case GAP:
-                  float gapDur = this.getSetting("Pulse Mode", false) ? this.randomBetween("Pulse Duration") : 0.0F;
-                  if ((float)(now - this.phaseStart) >= gapDur) {
-                     this.startHolding();
-                  }
-            }
-         }
-      }
-   }
+				long now = System.currentTimeMillis();
+				switch (phase) {
+					case HOLDING:
+						if ((float)(now - phaseStart) >= holdDur) {
+							phase = FakeLag.Phase.RELEASING;
+							releaseOneTick(mc);
+						} else {
+							updateGhost(mc);
+						}
+						break;
+					case RELEASING:
+						releaseOneTick(mc);
+						break;
+					case GAP:
+						float gapDur = getSetting("Pulse Mode", false) ? randomBetween("Pulse Duration") : 0.0F;
+						if ((float)(now - phaseStart) >= gapDur) {
+							startHolding();
+						}
+				}
+			}
+		}
+	}
 
-   private void onPacketSend(PacketSendEvent event) {
-      if (this.isEnabled() && !this.releasing) {
-         if (this.phase != FakeLag.Phase.GAP) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && !mc.hasSingleplayerServer()) {
-               Packet<?> packet = event.getPacket();
-               if (packet != null) {
-                  if (!(packet instanceof ServerboundKeepAlivePacket)) {
-                     this.queue.addLast(packet);
-                     event.cancel();
-                  }
-               }
-            }
-         }
-      }
-   }
+	private void onPacketSend(PacketSendEvent event) {
+		if (isEnabled() && !releasing) {
+			if (phase != FakeLag.Phase.GAP) {
+				Minecraft mc = Minecraft.getInstance();
+				if (mc.player != null && !mc.hasSingleplayerServer()) {
+					Packet<?> packet = event.getPacket();
+					if (packet != null) {
+						if (!(packet instanceof ServerboundKeepAlivePacket)) {
+							queue.addLast(packet);
+							event.cancel();
+						}
+					}
+				}
+			}
+		}
+	}
 
-   private void onPacketReceive(PacketReceiveEvent event) {
-      if (this.isEnabled() && !this.queue.isEmpty()) {
-         Packet<?> packet = event.getPacket();
-         if (this.getSetting("Flush On Knockback", true)) {
-            if (packet instanceof ClientboundSetEntityMotionPacket velPkt) {
-               Minecraft mc = Minecraft.getInstance();
-               if (mc.player != null && dev.feintclient.core.client.util.PacketCompat.motionEntityId(velPkt) == mc.player.getId()) {
-                  this.flushAll();
-                  this.startHolding();
-                  return;
-               }
-            }
+	private void onPacketReceive(PacketReceiveEvent event) {
+		if (isEnabled() && !queue.isEmpty()) {
+			Packet<?> packet = event.getPacket();
+			if (getSetting("Flush On Knockback", true)) {
+				if (packet instanceof ClientboundSetEntityMotionPacket velPkt) {
+					Minecraft mc = Minecraft.getInstance();
+					if (mc.player != null && dev.feintclient.core.client.util.PacketCompat.motionEntityId(velPkt) == mc.player.getId()) {
+						flushAll();
+						startHolding();
+						return;
+					}
+				}
 
-            if (packet instanceof ClientboundExplodePacket) {
-               this.flushAll();
-               this.startHolding();
-               return;
-            }
-         }
+				if (packet instanceof ClientboundExplodePacket) {
+					flushAll();
+					startHolding();
+					return;
+				}
+			}
 
-         if (packet instanceof ClientboundPlayerPositionPacket) {
-            this.flushAll();
-            this.startHolding();
-         }
-      }
-   }
+			if (packet instanceof ClientboundPlayerPositionPacket) {
+				flushAll();
+				startHolding();
+			}
+		}
+	}
 
-   private void onAttack(AttackStartEvent event) {
-      if (this.isEnabled() && !this.queue.isEmpty()) {
-         if (this.getSetting("Flush On Hit", true)) {
-            this.flushAll();
-            this.startHolding();
-         }
-      }
-   }
+	private void onAttack(AttackStartEvent event) {
+		if (isEnabled() && !queue.isEmpty()) {
+			if (getSetting("Flush On Hit", true)) {
+				flushAll();
+				startHolding();
+			}
+		}
+	}
 
-   private void startHolding() {
-      this.phase = FakeLag.Phase.HOLDING;
-      this.phaseStart = System.currentTimeMillis();
-      this.holdDur = this.randomBetween("Delay");
-      Minecraft mc = Minecraft.getInstance();
-      if (mc.player != null) {
-         this.serverPos = mc.player.position();
-         this.serverYaw = mc.player.getYRot();
-         this.serverPitch = mc.player.getXRot();
-      }
+	private void startHolding() {
+		phase = FakeLag.Phase.HOLDING;
+		phaseStart = System.currentTimeMillis();
+		holdDur = randomBetween("Delay");
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) {
+			serverPos = mc.player.position();
+			serverYaw = mc.player.getYRot();
+			serverPitch = mc.player.getXRot();
+		}
 
-      if (this.getSetting("Render", false) && "Shader".equals(this.getSetting("Render Mode", "Box"))) {
-         this.spawnGhost(mc);
-      }
-   }
+		if (getSetting("Render", false) && "Shader".equals(getSetting("Render Mode", "Box"))) {
+			spawnGhost(mc);
+		}
+	}
 
-   private void releaseOneTick(Minecraft mc) {
-      ClientPacketListener conn = mc.getConnection();
-      if (conn == null) {
-         this.queue.clear();
-         this.enterGap();
-      } else if (this.queue.isEmpty()) {
-         this.enterGap();
-      } else {
-         this.releasing = true;
+	private void releaseOneTick(Minecraft mc) {
+		ClientPacketListener conn = mc.getConnection();
+		if (conn == null) {
+			queue.clear();
+			enterGap();
+		} else if (queue.isEmpty()) {
+			enterGap();
+		} else {
+			releasing = true;
 
-         try {
-            while (!this.queue.isEmpty()) {
-               Packet<?> pkt = this.queue.pollFirst();
+			try {
+				while (!queue.isEmpty()) {
+					Packet<?> pkt = queue.pollFirst();
 
-               try {
-                  conn.send(pkt);
-               } catch (Throwable var8) {
-               }
+					try {
+						conn.send(pkt);
+					} catch (Throwable ignored) {
+					}
 
-               if (this.isMovementPacket(pkt)) {
-                  break;
-               }
-            }
-         } finally {
-            this.releasing = false;
-         }
+					if (isMovementPacket(pkt)) {
+						break;
+					}
+				}
+			} finally {
+				releasing = false;
+			}
 
-         if (this.queue.isEmpty()) {
-            this.enterGap();
-         }
-      }
-   }
+			if (queue.isEmpty()) {
+				enterGap();
+			}
+		}
+	}
 
-   private void flushAll() {
-      Minecraft mc = Minecraft.getInstance();
-      ClientPacketListener conn = mc.getConnection();
-      if (conn == null) {
-         this.queue.clear();
-         this.despawnGhost();
-      } else {
-         this.releasing = true;
+	private void flushAll() {
+		Minecraft mc = Minecraft.getInstance();
+		ClientPacketListener conn = mc.getConnection();
+		if (conn == null) {
+			queue.clear();
+			despawnGhost();
+		} else {
+			releasing = true;
 
-         Packet<?> pkt;
-         try {
-            while ((pkt = this.queue.pollFirst()) != null) {
-               try {
-                  conn.send(pkt);
-               } catch (Throwable var8) {
-               }
-            }
-         } finally {
-            this.releasing = false;
-         }
+			Packet<?> pkt;
+			try {
+				while ((pkt = queue.pollFirst()) != null) {
+					try {
+						conn.send(pkt);
+					} catch (Throwable ignored) {
+					}
+				}
+			} finally {
+				releasing = false;
+			}
 
-         this.despawnGhost();
-         this.serverPos = null;
-      }
-   }
+			despawnGhost();
+			serverPos = null;
+		}
+	}
 
-   private void enterGap() {
-      this.despawnGhost();
-      this.serverPos = null;
-      this.phase = FakeLag.Phase.GAP;
-      this.phaseStart = System.currentTimeMillis();
-   }
+	private void enterGap() {
+		despawnGhost();
+		serverPos = null;
+		phase = FakeLag.Phase.GAP;
+		phaseStart = System.currentTimeMillis();
+	}
 
-   private void spawnGhost(Minecraft mc) {
-      this.despawnGhost();
-      if (mc.player != null && mc.level != null && this.serverPos != null) {
-         LocalPlayer me = mc.player;
-         RemotePlayer p = new RemotePlayer(mc.level, new GameProfile(GHOST_UUID, ""));
-         p.setId(-1337900);
-         p.snapTo(this.serverPos.x, this.serverPos.y, this.serverPos.z, this.serverYaw, this.serverPitch);
-         p.yHeadRot = p.yHeadRotO = this.serverYaw;
-         p.yBodyRot = p.yBodyRotO = this.serverYaw;
-         p.setOldPosAndRot();
+	private void spawnGhost(Minecraft mc) {
+		despawnGhost();
+		if (mc.player != null && mc.level != null && serverPos != null) {
+			LocalPlayer me = mc.player;
+			RemotePlayer p = new RemotePlayer(mc.level, new GameProfile(GHOST_UUID, ""));
+			p.setId(-1337900);
+			p.snapTo(serverPos.x, serverPos.y, serverPos.z, serverYaw, serverPitch);
+			p.yHeadRot = p.yHeadRotO = serverYaw;
+			p.yBodyRot = p.yBodyRotO = serverYaw;
+			p.setOldPosAndRot();
 
-         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            try {
-               p.setItemSlot(slot, me.getItemBySlot(slot).copy());
-            } catch (Throwable var9) {
-            }
-         }
+			for (EquipmentSlot slot : EquipmentSlot.values()) {
+				try {
+					p.setItemSlot(slot, me.getItemBySlot(slot).copy());
+				} catch (Throwable ignored) {
+				}
+			}
 
-         p.setInvisible(true);
-         mc.level.addEntity(p);
-         this.ghost = p;
-         this.ghostLevel = mc.level;
-      }
-   }
+			p.setInvisible(true);
+			mc.level.addEntity(p);
+			ghost = p;
+			ghostLevel = mc.level;
+		}
+	}
 
-   private void despawnGhost() {
-      Minecraft mc = Minecraft.getInstance();
-      if (this.ghost != null && mc.level != null && mc.level == this.ghostLevel) {
-         try {
-            mc.level.removeEntity(-1337900, RemovalReason.DISCARDED);
-         } catch (Throwable var3) {
-         }
-      }
+	private void despawnGhost() {
+		Minecraft mc = Minecraft.getInstance();
+		if (ghost != null && mc.level != null && mc.level == ghostLevel) {
+			try {
+				mc.level.removeEntity(-1337900, RemovalReason.DISCARDED);
+			} catch (Throwable ignored) {
+			}
+		}
 
-      this.ghost = null;
-      this.ghostLevel = null;
-   }
+		ghost = null;
+		ghostLevel = null;
+	}
 
-   private void updateGhost(Minecraft mc) {
-      if (this.ghost != null && !this.ghost.isRemoved()) {
-         if (mc.level != this.ghostLevel) {
-            this.despawnGhost();
-         } else {
-            if (mc.player != null) {
-               for (EquipmentSlot slot : EquipmentSlot.values()) {
-                  try {
-                     this.ghost.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
-                  } catch (Throwable var7) {
-                  }
-               }
-            }
-         }
-      }
-   }
+	private void updateGhost(Minecraft mc) {
+		if (ghost != null && !ghost.isRemoved()) {
+			if (mc.level != ghostLevel) {
+				despawnGhost();
+			} else {
+				if (mc.player != null) {
+					for (EquipmentSlot slot : EquipmentSlot.values()) {
+						try {
+							ghost.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
+						} catch (Throwable ignored) {
+						}
+					}
+				}
+			}
+		}
+	}
 
-   private void onWorldRender(PoseStack poseStack, float partialTick) {
-      if (this.isEnabled()) {
-         if (this.phase == FakeLag.Phase.HOLDING || this.phase == FakeLag.Phase.RELEASING) {
-            if (this.getSetting("Render", false)) {
-               if ("Box".equals(this.getSetting("Render Mode", "Box"))) {
-                  Minecraft mc = Minecraft.getInstance();
-                  if (mc.player != null) {
-                     Vec3 pos = this.serverPos;
-                     if (pos != null) {
-                        float w = mc.player.getBbWidth() / 2.0F;
-                        float h = mc.player.getBbHeight();
-                        AABB box = new AABB(pos.x - w, pos.y, pos.z - w, pos.x + w, pos.y + h, pos.z + w);
-                        int fillArgb = parseColor(this.getSetting("Render Color", "#3a7fcc"), 60);
-                        int outlineArgb = parseColor(this.getSetting("Render Color", "#3a7fcc"), 180);
-                        WorldDraw.drawBoxes(poseStack, List.of(box), fillArgb, outlineArgb, true, true);
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
+	private void onWorldRender(PoseStack poseStack, float partialTick) {
+		if (isEnabled()) {
+			if (phase == FakeLag.Phase.HOLDING || phase == FakeLag.Phase.RELEASING) {
+				if (getSetting("Render", false)) {
+					if ("Box".equals(getSetting("Render Mode", "Box"))) {
+						Minecraft mc = Minecraft.getInstance();
+						if (mc.player != null) {
+							Vec3 pos = serverPos;
+							if (pos != null) {
+								float w = mc.player.getBbWidth() / 2.0F;
+								float h = mc.player.getBbHeight();
+								AABB box = new AABB(pos.x - w, pos.y, pos.z - w, pos.x + w, pos.y + h, pos.z + w);
+								int fillArgb = parseColor(getSetting("Render Color", "#3a7fcc"), 60);
+								int outlineArgb = parseColor(getSetting("Render Color", "#3a7fcc"), 180);
+								WorldDraw.drawBoxes(poseStack, List.of(box), fillArgb, outlineArgb, true, true);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
-   private boolean isMovementPacket(Packet<?> packet) {
-      return packet instanceof ServerboundMovePlayerPacket
-         || packet instanceof Pos
-         || packet instanceof Rot
-         || packet instanceof PosRot
-         || packet instanceof StatusOnly
-         || packet instanceof ServerboundMoveVehiclePacket;
-   }
+	private boolean isMovementPacket(Packet<?> packet) {
+		return packet instanceof ServerboundMovePlayerPacket
+			|| packet instanceof Pos
+			|| packet instanceof Rot
+			|| packet instanceof PosRot
+			|| packet instanceof StatusOnly
+			|| packet instanceof ServerboundMoveVehiclePacket;
+	}
 
-   private float randomBetween(String key) {
-      float lo = this.getSetting(key + "_lo", 200.0F);
-      float hi = this.getSetting(key + "_hi", 400.0F);
-      return hi > lo ? lo + this.rng.nextFloat() * (hi - lo) : lo;
-   }
+	private float randomBetween(String key) {
+		float lo = getSetting(key + "_lo", 200.0F);
+		float hi = getSetting(key + "_hi", 400.0F);
+		return hi > lo ? lo + rng.nextFloat() * (hi - lo) : lo;
+	}
 
-   private static int parseColor(String hex, int alpha) {
-      int rgb = ColorStrings.resolveRgb(hex, 3833804, false);
-      return (alpha & 0xFF) << 24 | rgb & 16777215;
-   }
+	private static int parseColor(String hex, int alpha) {
+		int rgb = ColorStrings.resolveRgb(hex, 3833804, false);
+		return (alpha & 0xFF) << 24 | rgb & 16777215;
+	}
 
-   private enum Phase {
-      HOLDING,
-      RELEASING,
-      GAP;
-   }
+	private enum Phase {
+		HOLDING,
+		RELEASING,
+		GAP;
+	}
 }

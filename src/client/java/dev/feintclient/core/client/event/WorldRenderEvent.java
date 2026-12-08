@@ -5,35 +5,35 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class WorldRenderEvent {
-   private static final List<WorldRenderEvent.Listener> LISTENERS = new CopyOnWriteArrayList<>();
+	private static final List<WorldRenderEvent.Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
-   private WorldRenderEvent() {
-   }
+	private WorldRenderEvent() {
+	}
 
-   public static void register(WorldRenderEvent.Listener l) {
-      if (!LISTENERS.contains(l)) {
-         LISTENERS.add(l);
-      }
-   }
+	public static void register(WorldRenderEvent.Listener l) {
+		if (!LISTENERS.contains(l)) {
+			LISTENERS.add(l);
+		}
+	}
 
-   public static void unregister(WorldRenderEvent.Listener l) {
-      LISTENERS.remove(l);
-   }
+	public static void unregister(WorldRenderEvent.Listener l) {
+		LISTENERS.remove(l);
+	}
 
-   public static void fire(PoseStack poseStack, float partialTick) {
-      for (WorldRenderEvent.Listener l : LISTENERS) {
-         try {
-            l.onWorldRender(poseStack, partialTick);
-         } catch (Exception var5) {
-         }
-      }
-   }
+	public static void fire(PoseStack poseStack, float partialTick) {
+		for (WorldRenderEvent.Listener l : LISTENERS) {
+			try {
+				l.onWorldRender(poseStack, partialTick);
+			} catch (Exception ignored) {
+			}
+		}
+	}
 
-   public static void clear() {
-      LISTENERS.clear();
-   }
+	public static void clear() {
+		LISTENERS.clear();
+	}
 
-   public interface Listener {
-      void onWorldRender(PoseStack var1, float var2);
-   }
+	public interface Listener {
+		void onWorldRender(PoseStack poseStack, float partialTick);
+	}
 }

@@ -11,139 +11,139 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class PearlClutch extends SchemaModule {
-   private final Minecraft mc = Minecraft.getInstance();
-   private final Random rng = new Random();
-   private PearlClutch.Phase phase = PearlClutch.Phase.IDLE;
-   private long phaseStart = 0L;
-   private int originalSlot = -1;
+	private final Minecraft mc = Minecraft.getInstance();
+	private final Random rng = new Random();
+	private PearlClutch.Phase phase = PearlClutch.Phase.IDLE;
+	private long phaseStart = 0L;
+	private int originalSlot = -1;
 
-   public PearlClutch() {
-      super("Pearl Clutch", "Combat");
-   }
+	public PearlClutch() {
+		super("Pearl Clutch", "Combat");
+	}
 
-   @Override
-   public void onEnable() {
-      this.phase = PearlClutch.Phase.IDLE;
-      if (this.mc.player != null && this.mc.level != null && this.mc.gameMode != null) {
-         int pearlSlot = this.findPearlSlot(this.mc.player.getInventory());
-         if (pearlSlot < 0) {
-            this.disable();
-         } else {
-            this.originalSlot = InventoryHelper.getSelected(this.mc.player.getInventory());
-            if (pearlSlot != this.originalSlot) {
-               InventoryHelper.setSelected(this.mc.player.getInventory(), pearlSlot);
-            }
+	@Override
+	public void onEnable() {
+		phase = PearlClutch.Phase.IDLE;
+		if (mc.player != null && mc.level != null && mc.gameMode != null) {
+			int pearlSlot = findPearlSlot(mc.player.getInventory());
+			if (pearlSlot < 0) {
+				disable();
+			} else {
+				originalSlot = InventoryHelper.getSelected(mc.player.getInventory());
+				if (pearlSlot != originalSlot) {
+					InventoryHelper.setSelected(mc.player.getInventory(), pearlSlot);
+				}
 
-            int swapLo = this.getSetting("Swap Delay_lo", 0);
-            int swapHi = this.getSetting("Swap Delay_hi", 50);
-            long delay = this.randomIn(swapLo, swapHi);
-            if (delay <= 0L) {
-               this.doThrow();
-            } else {
-               this.setPhase(PearlClutch.Phase.WAIT_THROW);
-            }
-         }
-      } else {
-         this.disable();
-      }
-   }
+				int swapLo = getSetting("Swap Delay_lo", 0);
+				int swapHi = getSetting("Swap Delay_hi", 50);
+				long delay = randomIn(swapLo, swapHi);
+				if (delay <= 0L) {
+					doThrow();
+				} else {
+					setPhase(PearlClutch.Phase.WAIT_THROW);
+				}
+			}
+		} else {
+			disable();
+		}
+	}
 
-   @Override
-   public void onDisable() {
-      this.phase = PearlClutch.Phase.IDLE;
-      this.originalSlot = -1;
-   }
+	@Override
+	public void onDisable() {
+		phase = PearlClutch.Phase.IDLE;
+		originalSlot = -1;
+	}
 
-   @Override
-   public void onTick() {
-      if (this.isEnabled()) {
-         if (this.mc.player == null) {
-            this.disable();
-         } else {
-            long now = System.currentTimeMillis();
-            switch (this.phase) {
-               case WAIT_THROW:
-                  int lox = this.getSetting("Swap Delay_lo", 0);
-                  int hix = this.getSetting("Swap Delay_hi", 50);
-                  if (now - this.phaseStart >= this.randomIn(lox, hix)) {
-                     this.doThrow();
-                  }
-                  break;
-               case WAIT_RESTORE:
-                  int lo = this.getSetting("Throw Delay_lo", 50);
-                  int hi = this.getSetting("Throw Delay_hi", 100);
-                  if (now - this.phaseStart >= this.randomIn(lo, hi)) {
-                     this.restoreSlot();
-                     this.disable();
-                  }
-                  break;
-               case DONE:
-                  this.disable();
-            }
-         }
-      }
-   }
+	@Override
+	public void onTick() {
+		if (isEnabled()) {
+			if (mc.player == null) {
+				disable();
+			} else {
+				long now = System.currentTimeMillis();
+				switch (phase) {
+					case WAIT_THROW:
+						int lox = getSetting("Swap Delay_lo", 0);
+						int hix = getSetting("Swap Delay_hi", 50);
+						if (now - phaseStart >= randomIn(lox, hix)) {
+							doThrow();
+						}
+						break;
+					case WAIT_RESTORE:
+						int lo = getSetting("Throw Delay_lo", 50);
+						int hi = getSetting("Throw Delay_hi", 100);
+						if (now - phaseStart >= randomIn(lo, hi)) {
+							restoreSlot();
+							disable();
+						}
+						break;
+					case DONE:
+						disable();
+				}
+			}
+		}
+	}
 
-   private void doThrow() {
-      if (this.mc.player != null && this.mc.gameMode != null) {
-         this.mc.gameMode.useItem(this.mc.player, InteractionHand.MAIN_HAND);
-         if (this.getSetting("Anti Ghost", true)) {
-            int sel = InventoryHelper.getSelected(this.mc.player.getInventory());
-            this.mc.player.connection.send(new ServerboundSetCarriedItemPacket(sel));
-         }
+	private void doThrow() {
+		if (mc.player != null && mc.gameMode != null) {
+			mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+			if (getSetting("Anti Ghost", true)) {
+				int sel = InventoryHelper.getSelected(mc.player.getInventory());
+				mc.player.connection.send(new ServerboundSetCarriedItemPacket(sel));
+			}
 
-         boolean swapBack = this.getSetting("Swap Back", true);
-         if (swapBack && this.originalSlot >= 0) {
-            this.setPhase(PearlClutch.Phase.WAIT_RESTORE);
-         } else if (this.getSetting("Auto Disable", true)) {
-            this.phase = PearlClutch.Phase.DONE;
-         }
-      } else {
-         this.disable();
-      }
-   }
+			boolean swapBack = getSetting("Swap Back", true);
+			if (swapBack && originalSlot >= 0) {
+				setPhase(PearlClutch.Phase.WAIT_RESTORE);
+			} else if (getSetting("Auto Disable", true)) {
+				phase = PearlClutch.Phase.DONE;
+			}
+		} else {
+			disable();
+		}
+	}
 
-   private void restoreSlot() {
-      if (this.mc.player != null && this.originalSlot >= 0) {
-         InventoryHelper.setSelected(this.mc.player.getInventory(), this.originalSlot);
-      }
+	private void restoreSlot() {
+		if (mc.player != null && originalSlot >= 0) {
+			InventoryHelper.setSelected(mc.player.getInventory(), originalSlot);
+		}
 
-      this.originalSlot = -1;
-   }
+		originalSlot = -1;
+	}
 
-   private void disable() {
-      if (this.getSetting("Auto Disable", true)) {
-         this.setEnabled(false);
-      }
+	private void disable() {
+		if (getSetting("Auto Disable", true)) {
+			setEnabled(false);
+		}
 
-      this.phase = PearlClutch.Phase.IDLE;
-      this.originalSlot = -1;
-   }
+		phase = PearlClutch.Phase.IDLE;
+		originalSlot = -1;
+	}
 
-   private void setPhase(PearlClutch.Phase p) {
-      this.phase = p;
-      this.phaseStart = System.currentTimeMillis();
-   }
+	private void setPhase(PearlClutch.Phase p) {
+		phase = p;
+		phaseStart = System.currentTimeMillis();
+	}
 
-   private int findPearlSlot(Inventory inv) {
-      for (int slot = 0; slot < 9; slot++) {
-         ItemStack stack = inv.getItem(slot);
-         if (!stack.isEmpty() && stack.is(Items.ENDER_PEARL)) {
-            return slot;
-         }
-      }
+	private int findPearlSlot(Inventory inv) {
+		for (int slot = 0; slot < 9; slot++) {
+			ItemStack stack = inv.getItem(slot);
+			if (!stack.isEmpty() && stack.is(Items.ENDER_PEARL)) {
+				return slot;
+			}
+		}
 
-      return -1;
-   }
+		return -1;
+	}
 
-   private int randomIn(int lo, int hi) {
-      return hi <= lo ? lo : lo + this.rng.nextInt(hi - lo + 1);
-   }
+	private int randomIn(int lo, int hi) {
+		return hi <= lo ? lo : lo + rng.nextInt(hi - lo + 1);
+	}
 
-   private enum Phase {
-      IDLE,
-      WAIT_THROW,
-      WAIT_RESTORE,
-      DONE;
-   }
+	private enum Phase {
+		IDLE,
+		WAIT_THROW,
+		WAIT_RESTORE,
+		DONE;
+	}
 }
