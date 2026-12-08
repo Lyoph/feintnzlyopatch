@@ -40,4 +40,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls versions/*/build*/libs/*.jar | grep -v -- '-sources\.jar$' | xargs gh release upload "${{ github.event.release.tag_name }}"
+          mkdir release
+          for v in versions/*/; do
+            mc=$(basename "$v")
+            cp "$(ls "$v"build/libs/*.jar | grep -v -- '-sources\.jar$')" "release/feint-client-$mc.jar"
+            cp "$(ls "$v"build-legit/libs/*.jar | grep -v -- '-sources\.jar$')" "release/feint-client-legit-$mc.jar"
+          done
+          gh release upload "${{ github.event.release.tag_name }}" release/*.jar --clobber
