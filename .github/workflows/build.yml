@@ -1,10 +1,17 @@
-# Builds the Full and Legit jars for every Minecraft version on each push and pull request.
+# Builds the Full and Legit jars for every Minecraft version on each push and pull request, and attaches them to
+# each published release.
 name: build
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+  release:
+    types: [published]
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -28,3 +35,9 @@ jobs:
           path: |
             versions/*/build/libs/*.jar
             versions/*/build-legit/libs/*.jar
+      - name: Attach jars to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls versions/*/build*/libs/*.jar | grep -v -- '-sources\.jar$' | xargs gh release upload "${{ github.event.release.tag_name }}"
